@@ -1,0 +1,18 @@
+rule_id,record_type,column_name,check_type,reference_seed,action,description
+C01,contract,contract_status_code,allowed_values,contract_statuses,quarantine,Contract status not in the list of allowed values
+C02,contract,financial_product_group_code,allowed_values,financial_product_groups,quarantine,Financial product group not in the list of allowed values
+C03,contract,currency_code,allowed_values,currencies,quarantine,Contract currency not in the list of allowed values
+C04,contract,restructuring_flag,allowed_values,restructuring_flags,quarantine,Restructuring flag not in the list of allowed values
+C05,contract,triggering_event_flag,allowed_values,triggering_event_types,quarantine,Triggering event flag not in the list of allowed values
+C06,contract,rv_guarantee_flag,allowed_values,rv_guarantee_types,quarantine,Residual value guarantee flag not in the list of allowed values
+C07,contract,borrower_type_code,allowed_values,borrower_types,quarantine,Borrower type not in the list of allowed values
+C08,contract,brand_code,allowed_values,brands,quarantine,Vehicle brand not in the list of allowed values
+C09,contract,asset_type_segment_code,allowed_values,asset_type_segments,quarantine,Asset type segment not in the list of allowed values
+C10,contract,new_used_code,allowed_values,new_used_types,quarantine,New/used code not in the list of allowed values
+C11,contract,contract_id,key_present,,quarantine,Contract key (contract number or source system) is empty
+C12,contract,start_date,mandatory_date,,quarantine,Mandatory date (start or end) is empty or could not be parsed
+C13,contract,end_date,date_order,,quarantine,End date is not after start date
+C15,contract,contract_id,duplicate_key,,quarantine,Contract key (contract number x source system) occurs more than once
+F01,cashflow,contract_id,orphan,,quarantine,Cash flow has no matching contract
+F02,cashflow,cash_flow_amount,mandatory_value,,quarantine,Cash-flow date or amount is empty or could not be parsed
+F03,cashflow,cash_flow_date,date_in_term,,quarantine,Cash-flow date is outside the contract term

@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: int_contracts_corrected
+    description: >
+      stg_contracts with approved data-quality corrections applied as an overlay.
+      Pass-through until corrections are implemented (feature 09).
+      All data-quality rules run on this model, not directly on staging.
+
+  - name: int_cashflows_corrected
+    description: >
+      stg_cashflows with approved data-quality corrections applied as an overlay.
+      Pass-through until corrections are implemented (feature 09).
+      All data-quality rules run on this model, not directly on staging.

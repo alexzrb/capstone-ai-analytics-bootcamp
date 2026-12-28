@@ -1,0 +1,30 @@
+name: capstone
+version: "0.1.0"
+config-version: 2
+profile: capstone
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Formats used in the raw CSV exports. Adjust if the files differ.
+  raw_date_format: "DD.MM.YYYY"     # e.g. "YYYY-MM-DD" for ISO dates
+  # Amounts: optional minus, digits, optional comma + decimals, no thousands separator
+  raw_amount_pattern: "-?[0-9]+(,[0-9]+)?"
+
+models:
+  capstone:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
+
+data_tests:
+  capstone:
+    +store_failures: true

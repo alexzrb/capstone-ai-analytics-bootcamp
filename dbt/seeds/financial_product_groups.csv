@@ -1,0 +1,6 @@
+financial_product_group_code,financial_product_group_name
+FILEA,Finance lease
+FLOPT,Finance lease with option
+OLOPT,Operate lease with option
+OPLEA,Operate lease
+STFIN,Standard financing

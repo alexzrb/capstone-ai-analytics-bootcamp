@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: int_contracts_valid
+    description: >
+      Contracts that passed all quarantine rules; a contract is also excluded when
+      any of its cash flows is quarantined. All downstream models build on this.
+
+  - name: int_cashflows_valid
+    description: >
+      Cash flows that passed all quarantine rules and whose contract is not
+      quarantined. All downstream models build on this.

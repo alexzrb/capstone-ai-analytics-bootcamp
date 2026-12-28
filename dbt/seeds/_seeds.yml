@@ -1,0 +1,136 @@
+version: 2
+
+seeds:
+  - name: contract_statuses
+    description: Allowed values for contract_status_code in stg_contracts, with labels.
+    config:
+      column_types:
+        contract_status_code: varchar
+        contract_status_name: varchar
+    columns:
+      - name: contract_status_code
+        data_tests:
+          - unique
+          - not_null
+  - name: restructuring_flags
+    description: Allowed values for restructuring_flag in stg_contracts, with labels.
+    config:
+      column_types:
+        restructuring_flag: varchar
+        restructuring_flag_name: varchar
+    columns:
+      - name: restructuring_flag
+        data_tests:
+          - unique
+          - not_null
+  - name: financial_product_groups
+    description: Allowed values for financial_product_group_code in stg_contracts, with labels.
+    config:
+      column_types:
+        financial_product_group_code: varchar
+        financial_product_group_name: varchar
+    columns:
+      - name: financial_product_group_code
+        data_tests:
+          - unique
+          - not_null
+  - name: rv_guarantee_types
+    description: Allowed values for rv_guarantee_flag in stg_contracts, with labels.
+    config:
+      column_types:
+        rv_guarantee_flag: varchar
+        rv_guarantee_name: varchar
+    columns:
+      - name: rv_guarantee_flag
+        data_tests:
+          - unique
+          - not_null
+  - name: asset_type_segments
+    description: Allowed values for asset_type_segment_code in stg_contracts, with labels.
+    config:
+      column_types:
+        asset_type_segment_code: varchar
+        asset_type_segment_name: varchar
+    columns:
+      - name: asset_type_segment_code
+        data_tests:
+          - unique
+          - not_null
+  - name: brands
+    description: Allowed values for brand_code in stg_contracts, with labels.
+    config:
+      column_types:
+        brand_code: varchar
+        brand_name: varchar
+    columns:
+      - name: brand_code
+        data_tests:
+          - unique
+          - not_null
+  - name: new_used_types
+    description: Allowed values for new_used_code in stg_contracts, with labels.
+    config:
+      column_types:
+        new_used_code: varchar
+        new_used_name: varchar
+    columns:
+      - name: new_used_code
+        data_tests:
+          - unique
+          - not_null
+  - name: borrower_types
+    description: Allowed values for borrower_type_code in stg_contracts, with labels.
+    config:
+      column_types:
+        borrower_type_code: varchar
+        borrower_type_name: varchar
+    columns:
+      - name: borrower_type_code
+        data_tests:
+          - unique
+          - not_null
+  - name: currencies
+    description: Allowed values for currency_code in stg_contracts, with labels.
+    config:
+      column_types:
+        currency_code: varchar
+        currency_name: varchar
+    columns:
+      - name: currency_code
+        data_tests:
+          - unique
+          - not_null
+  - name: triggering_event_types
+    description: Allowed values for triggering_event_flag in stg_contracts, with labels.
+    config:
+      column_types:
+        triggering_event_flag: varchar
+        triggering_event_name: varchar
+    columns:
+      - name: triggering_event_flag
+        data_tests:
+          - unique
+          - not_null
+  - name: dq_rules
+    description: >
+      Catalogue of data-quality rules. One row per rule: what is checked, against
+      which reference seed, and the action (quarantine or warn_only).
+    config:
+      column_types:
+        rule_id: varchar
+        record_type: varchar
+        column_name: varchar
+        check_type: varchar
+        reference_seed: varchar
+        action: varchar
+        description: varchar
+    columns:
+      - name: rule_id
+        data_tests:
+          - unique
+          - not_null
+      - name: action
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['quarantine', 'warn_only']

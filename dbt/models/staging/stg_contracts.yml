@@ -1,0 +1,194 @@
+version: 2
+
+models:
+  - name: stg_contracts
+    description: >
+      Contracts from the contract management system, typed and renamed 1:1.
+      Grain: one row per contract (contract_id x source_system).
+      A NULL in a converted column means the raw value could not be parsed.
+    columns:
+      - name: reporting_date
+        description: Business date the data represents, set centrally per run (dbt variable reporting_date).
+        data_tests:
+          - not_null
+      # keys
+      - name: contract_id
+        description: Contract number from the contract management system (source CMSContractNumber).
+      - name: source_system
+        description: System the contract comes from (source SourceSystem).
+      - name: customer_id
+        description: Customer number (source CustomerNumber).
+      - name: customer_group_id
+        description: Customer group number (source CustomerGroupNumber).
+      - name: dealer_id
+        description: Dealer identifier (source Dealer).
+
+      # contract attributes
+      - name: contract_status_code
+        description: Contract status code (source Status).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('contract_statuses')
+                field: contract_status_code
+              config:
+                severity: warn
+                alias: chk_stg_contracts_contract_status_code
+      - name: financial_product_group_code
+        description: Financial product group, e.g. leasing or financing (source FinancialProductGroup).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('financial_product_groups')
+                field: financial_product_group_code
+              config:
+                severity: warn
+                alias: chk_stg_contracts_financial_product_group_code
+      - name: securitisation_code
+        description: Securitisation (ABS) assignment code (source ABSCode).
+      - name: campaign_code
+        description: Sales campaign code (source Campaign).
+      - name: currency_code
+        description: Contract currency, ISO code (source ContractCurrency).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('currencies')
+                field: currency_code
+              config:
+                severity: warn
+                alias: chk_stg_contracts_currency_code
+
+      # dates
+      - name: start_date
+        description: Contract start date (source StartDate).
+      - name: end_date
+        description: Contract end date (source EndDate).
+      - name: acquisition_date
+        description: Acquisition date of the contract (source AcquisitionDate).
+
+      # amounts
+      - name: sales_price
+        description: Sales price of the asset (source SalesPrice).
+      - name: down_payment
+        description: Down payment by the customer (source DownPayment).
+      - name: balloon_residual_value
+        description: Balloon payment or residual value at contract end (source BalloonRV).
+      - name: commission
+        description: Commission paid (source Commission).
+      - name: fee
+        description: Fees (source Fee).
+      - name: initial_direct_costs
+        description: Initial direct costs (source IDC).
+      - name: subsidy
+        description: Subsidy amount (source Subsidy).
+      - name: net_book_value
+        description: Net book value in local currency (source NBVLocalCMS).
+      - name: delinquent_amount
+        description: Overdue amount (source DelinquentAmount).
+
+      # rates and risk parameters
+      - name: customer_rate
+        description: Customer interest rate (source CMSIR). Check whether percent or decimal.
+      - name: probability_of_default
+        description: Probability of default (source PD). Check whether percent or decimal.
+      - name: loss_given_default
+        description: Loss given default (source LGD). Check whether percent or decimal.
+      - name: rating_code
+        description: Customer rating (source Rating).
+      - name: score
+        description: Customer score (source Scoring).
+      - name: risk_scorecard
+        description: Risk model scorecard used (source RModelScorecard).
+      - name: risk_scorecard_version
+        description: Version of the risk model scorecard (source RModelScorecardVersion).
+
+      # delinquency and restructuring
+      - name: delinquent_days
+        description: Days past due on contract level (source DelinquentDaysContract).
+      - name: number_of_restructurings
+        description: Number of restructurings (source NumberRestructurings).
+
+      # flags
+      - name: restructuring_flag
+        description: Restructuring flag, raw code (source RestructuringFlag).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('restructuring_flags')
+                field: restructuring_flag
+              config:
+                severity: warn
+                alias: chk_stg_contracts_restructuring_flag
+      - name: triggering_event_flag
+        description: Triggering event flag, raw code (source TriggeringEventFlag).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('triggering_event_types')
+                field: triggering_event_flag
+              config:
+                severity: warn
+                alias: chk_stg_contracts_triggering_event_flag
+      - name: rv_guarantee_flag
+        description: Residual value guarantee flag, raw code (source RVGuaranteeFlag).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('rv_guarantee_types')
+                field: rv_guarantee_flag
+              config:
+                severity: warn
+                alias: chk_stg_contracts_rv_guarantee_flag
+
+      # borrower
+      - name: borrower_type_code
+        description: Borrower type code. CD = Corporate Dealer, CF = Corporate Fleet, RP = Retail Private, RSB = Retail Small Business (source BorrowerType).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('borrower_types')
+                field: borrower_type_code
+              config:
+                severity: warn
+                alias: chk_stg_contracts_borrower_type_code
+      - name: borrower_country_code
+        description: Borrower country code (source BorrowerCountry).
+
+      # vehicle / asset
+      - name: vin
+        description: Vehicle identification number (source VIN).
+      - name: brand_code
+        description: Vehicle brand code (source Brand).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('brands')
+                field: brand_code
+              config:
+                severity: warn
+                alias: chk_stg_contracts_brand_code
+      - name: asset_type_segment_code
+        description: Asset type segment code (source AssetTypeSegment).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('asset_type_segments')
+                field: asset_type_segment_code
+              config:
+                severity: warn
+                alias: chk_stg_contracts_asset_type_segment_code
+      - name: new_used_code
+        description: New or used vehicle code (source NewUsed).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('new_used_types')
+                field: new_used_code
+              config:
+                severity: warn
+                alias: chk_stg_contracts_new_used_code
+      - name: asset_model_date
+        description: Model date of the asset (source AssetModelDate).
+      - name: list_price
+        description: List price of the asset (source ListPrice).

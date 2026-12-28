@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: stg_cashflows
+    description: >
+      Scheduled cash flows from the contract management system, typed and renamed.
+      Expected grain: one row per contract x source system x cash-flow date.
+      A NULL in a converted column means the raw value could not be parsed.
+    columns:
+      - name: reporting_date
+        description: Business date the data represents, set centrally per run (dbt variable reporting_date).
+        data_tests:
+          - not_null
+      - name: contract_id
+        description: Contract number from the contract management system.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: source('raw', 'capstone_raw_contracts')
+                field: '"CMSContractNumber"'
+              config:
+                severity: warn
+      - name: source_system
+        description: System the contract and its cash flows come from.
+        data_tests:
+          - not_null
+      - name: cash_flow_date
+        description: Scheduled date of the cash flow. NULL means the raw date could not be parsed.
+        data_tests:
+          - not_null
+      - name: cash_flow_amount
+        description: Scheduled amount of the cash flow. NULL means the raw amount could not be parsed.
+        data_tests:
+          - not_null
+      - name: cash_flow_date_raw
+        description: Cash-flow date as delivered (source CashFlowDate), kept for data-quality findings.
+      - name: cash_flow_amount_raw
+        description: Cash-flow amount as delivered (source CashFlowAmount), kept for data-quality findings.
+      - name: cash_flow_seq
+        description: Sequence number of the cash flow within contract x source system x date; makes every row unique.

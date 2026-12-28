@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: int_dq_contract_failures
+    description: >
+      Data-quality rule violations for contracts, one row per contract x broken rule.
+      Implemented: C01–C10 (value not in the reference seed), C11 (key empty),
+      C12 (mandatory date empty or not parseable), C15 (duplicate contract key).
+      C13 is defined in seeds/dq_rules.csv but not yet implemented.
+    columns:
+      - name: reporting_date
+        description: Reporting date of the run.
+      - name: record_type
+        description: Always 'contract' in this model.
+      - name: record_id
+        description: Record key (contract_id|source_system); '<missing>' replaces an empty key part.
+      - name: contract_id
+        description: Contract the violation belongs to.
+      - name: source_system
+        description: Source system of the contract.
+      - name: rule_id
+        description: Broken rule, see seeds/dq_rules.csv.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dq_rules')
+                field: rule_id
+      - name: column_name
+        description: Column the rule checks.
+      - name: failed_value
+        description: >
+          The value that broke the rule, as text. C11: empty. C12: original raw text
+          (empty if the date was missing). C15: how often the key occurs.

@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: int_dq_exceptions
+    description: >
+      Approved data-quality exceptions (record accepted despite breaking a rule).
+      Empty placeholder for now; later read from OPS.DQ_EXCEPTIONS.
+
+  - name: int_dq_quarantine
+    description: >
+      Records held back from downstream models, one row per record x broken rule.
+      Only rules with action 'quarantine'; approved exceptions are skipped.
+      A cash-flow row also marks its contract (propagation via contract_id).
+    columns:
+      - name: reporting_date
+        description: Reporting date of the run.
+      - name: record_type
+        description: contract or cashflow.
+      - name: record_id
+        description: Record key; see the failure models for its format.
+        data_tests:
+          - not_null
+      - name: contract_id
+        description: Contract the record belongs to; used for propagation.
+      - name: source_system
+        description: Source system of the record.
+      - name: rule_id
+        description: Broken rule, see seeds/dq_rules.csv.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dq_rules')
+                field: rule_id
+      - name: rule_description
+        description: Readable description of the rule, from dq_rules.
+      - name: column_name
+        description: Column the rule checks.
+      - name: failed_value
+        description: The value that broke the rule, as text.
+      - name: detected_at
+        description: Time of the run that found the violation.

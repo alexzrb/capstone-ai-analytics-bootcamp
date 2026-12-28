@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: int_dq_cashflow_failures
+    description: >
+      Data-quality rule violations for cash flows, one row per cash flow x broken rule.
+      Implemented: F01 (no matching contract), F02 (date or amount empty or not parseable).
+      F03 is defined in seeds/dq_rules.csv but not yet implemented.
+    columns:
+      - name: reporting_date
+        description: Reporting date of the run.
+      - name: record_type
+        description: Always 'cashflow' in this model.
+      - name: record_id
+        description: Record key (contract_id|source_system|cash_flow_date|cash_flow_seq); '<missing>' replaces an empty part.
+      - name: contract_id
+        description: Contract the cash flow belongs to.
+      - name: source_system
+        description: Source system of the cash flow.
+      - name: rule_id
+        description: Broken rule, see seeds/dq_rules.csv.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dq_rules')
+                field: rule_id
+      - name: column_name
+        description: Column the rule checks.
+      - name: failed_value
+        description: >
+          The value that broke the rule, as text. F01: the contract number.
+          F02: the original raw text (empty if the value was missing).
