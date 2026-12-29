@@ -17,3 +17,6 @@ def table(name: str) -> str:
     if DATABASE and SCHEMA:
         return f"{DATABASE}.{SCHEMA}.{name}"
     return name
+
+# Release threshold for the share of quarantined contracts (WAP gate, feature 04).
+QUARANTINE_THRESHOLD_PCT = float(os.getenv("APP_QUARANTINE_THRESHOLD_PCT", "2.0"))
