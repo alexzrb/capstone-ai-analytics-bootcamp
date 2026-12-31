@@ -68,3 +68,4 @@ Out (for now): semantic view and business questions (feature 07), exceptions, ru
 - 2026-12-30: No semantic view for this agent; it belongs to the business chat (feature 07).
 - 2026-12-30: Business definitions come from the dbt column descriptions (persisted as column comments), not from a separate file.
 - 2026-12-31: The agent is started by hand in Snowsight for now (step between dbt build and review in the app); automation follows with Airflow.
+- 2026-12-31: The Cortex Agent is the production DQ steward. The Python steward (`agent/`) stays as an experimental baseline, marked in `agent/README.md`, its docstrings and its console output.

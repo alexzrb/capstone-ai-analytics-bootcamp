@@ -1,4 +1,8 @@
-"""Hard rules for agent proposals. Enforced in code, independent of the prompt."""
+"""Hard rules for proposals of the EXPERIMENTAL Python steward (agent/README.md).
+
+Enforced in code, independent of the prompt. The production rules live in the
+propose_decision procedure (snowflake/agent_tools.sql); keep both in step.
+"""
 import re
 
 CORRECTABLE_RULES = {"C01", "C02", "C03", "C04", "C05", "C06", "C07", "C08", "C09", "C10", "C12"}

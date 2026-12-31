@@ -114,6 +114,27 @@
                 decision_id        varchar,
                 created_at         timestamp_ntz
             )") %}
+        {% do run_query("
+            create table if not exists " ~ ops ~ ".review_queue (
+                task_id            varchar,
+                run_id             varchar,
+                pdf_file           varchar,
+                contract_id        varchar,
+                source_system      varchar,
+                root_cause         varchar,
+                action             varchar,
+                team               varchar,
+                priority           varchar,
+                status             varchar,
+                evidence           variant,
+                reason             varchar,
+                confidence         number(4, 2),
+                created_by         varchar,
+                created_at         timestamp_ntz,
+                decided_by         varchar,
+                decided_at         timestamp_ntz,
+                decision_comment   varchar
+            )") %}
     {% endif %}
     select 1
 {% endmacro %}

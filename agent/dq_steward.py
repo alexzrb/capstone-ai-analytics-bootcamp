@@ -1,4 +1,7 @@
-"""Data-quality steward agent.
+"""Data-quality steward agent - EXPERIMENTAL (see agent/README.md).
+
+The production steward is the Cortex Agent DQ_STEWARD_AGENT (feature 10).
+This Python version is kept as a baseline for comparison.
 
 Reads the open items of the review queue, groups them into patterns, asks an LLM
 (Snowflake Cortex AI_COMPLETE) for a proposal per pattern, checks the proposal
@@ -244,6 +247,7 @@ def main() -> None:
         raise SystemExit("--eval and --dry-run cannot be combined")
     mode = "EVAL" if args.eval else "LIVE"
 
+    print("EXPERIMENTAL: Python baseline steward. The production steward is the Cortex Agent DQ_STEWARD_AGENT.\n")
     items = open_items(eval_mode=args.eval)
     patterns = build_patterns(items, rules())
     if args.limit:

@@ -43,13 +43,9 @@ CREATE FILE FORMAT IF NOT EXISTS CSV_SEMI_CONTRACT_CASHFLOW
   COMMENT                      = 'Semicolon CSV with header, used for contracts and cash flows';
 
 -- -----------------------------------------------------------------------------
--- Stage for the contract PDFs (feature 03). Uncomment when the PDFs exist.
--- Directory table and server-side encryption are required for AI_PARSE_DOCUMENT.
+-- The stage for the contract PDFs (CAPSTONE_SOURCE_DOCS) is created in
+-- extract_documents.sql (feature 03).
 -- -----------------------------------------------------------------------------
--- CREATE STAGE IF NOT EXISTS CAPSTONE_SOURCE_DOCS
---   DIRECTORY  = (ENABLE = TRUE)
---   ENCRYPTION = (TYPE = 'SNOWFLAKE_SSE')
---   COMMENT    = 'Capstone contract PDFs';
 
 -- Verify
 SHOW STAGES LIKE 'CAPSTONE_SOURCE%';

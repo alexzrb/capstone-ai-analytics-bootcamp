@@ -35,3 +35,8 @@ sources:
           One row per agent run x quarantine item: what the DQ steward agent
           proposed (or would have proposed in eval mode), with guardrail result.
           Written by agent/dq_steward.py; input of mart_agent_evaluation.
+      - name: review_queue
+        description: >
+          Decisions of the document-check agent (feature 05): one row per task with
+          root cause, action, team, priority, status and evidence. Written by the
+          procedure create_review_task; reviewed in the app.

@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: mart_doc_check_evaluation
+    description: >
+      Document-check agent vs ground truth, one row per PDF: expected action,
+      agent action (NO_TASK for MATCH documents, NOT_DECIDED when no task yet),
+      correct yes/no, priority check, false positive (unnecessary review) and
+      false negative (missed review).
+    columns:
+      - name: pdf_file
+        data_tests: [unique, not_null]
+      - name: agent_action
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['NO_TASK', 'NOT_DECIDED', 'NOT_IN_MART', 'DISCREPANCY_REVIEW', 'DOCUMENT_VERIFICATION', 'NO_ACTION_EXPLAINED']
