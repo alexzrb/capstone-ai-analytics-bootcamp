@@ -12,6 +12,17 @@ DATABASE = os.getenv("APP_DATABASE", os.getenv("SNOWFLAKE_DATABASE", ""))
 SCHEMA = os.getenv("APP_SCHEMA", os.getenv("SNOWFLAKE_SCHEMA", ""))
 
 
+# Operational tables (releases, snapshots, later decisions) live in a separate schema.
+OPS_SCHEMA = os.getenv("APP_OPS_SCHEMA", f"{SCHEMA}_OPS" if SCHEMA else "")
+
+
+def ops_table(name: str) -> str:
+    """Fully qualified name of an operational table."""
+    if DATABASE and OPS_SCHEMA:
+        return f"{DATABASE}.{OPS_SCHEMA}.{name}"
+    return name
+
+
 def table(name: str) -> str:
     """Fully qualified table name when database and schema are configured."""
     if DATABASE and SCHEMA:

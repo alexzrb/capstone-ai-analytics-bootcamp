@@ -4,6 +4,9 @@ version = "0.1.0"
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "altair>=6.4.0",
+    "pillow>=13.0.0",
+    "pypdfium2>=5.16.1",
+    "reportlab>=5.2.0",
     "snowflake-connector-python[pandas]>=5.4.0",
     "streamlit>=1.69.0",
 ]

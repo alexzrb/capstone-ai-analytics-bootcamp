@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: stg_pdf_extractions
+    description: >
+      Cortex AI_EXTRACT answers per contract PDF, typed (feature 03). One row per PDF,
+      latest successful extraction. attached_* comes from the file name (the contract
+      the document is attached to); contract_number is what the document says.
+      NOT_FOUND and unparsable values are NULL; *_score is the Cortex confidence (0-1).
+    columns:
+      - name: pdf_file
+        data_tests: [unique, not_null]
+      - name: pdf_extraction_id
+        data_tests: [unique, not_null]
+      - name: attached_contract_id
+        data_tests: [not_null]
+
+  - name: stg_pdf_parses
+    description: >
+      Cortex AI_PARSE_DOCUMENT text per contract PDF (one row per PDF): page count,
+      characters and the full document text for the agent and Cortex Search.
+    columns:
+      - name: pdf_file
+        data_tests: [unique, not_null]

@@ -12,7 +12,6 @@ Snowflake (native tables, Cortex extraction, Cortex Analyst, semantic views), db
 
 ## How we work (spec-driven)
 - Every feature has a spec before code: `docs/features/NN-<name>.md` (goal, acceptance criteria, plan, tasks, decisions).
-- Exception: agent skill 1 (document check) is specified with Spec Kit under `specs/`.
 - Before implementing, read the feature spec and the relevant sections of `docs/PROJECT_SPEC.md`. Use plan mode for anything beyond a single small change.
 - Implement one task at a time. After each task, check it against the acceptance criteria and tick the box.
 - If a decision changes, update the feature spec (and PROJECT_SPEC if fundamental) first, then the code. Log it under "Decisions" with the date.
@@ -20,10 +19,11 @@ Snowflake (native tables, Cortex extraction, Cortex Analyst, semantic views), db
 
 ## Rules
 - Synthetic and anonymised data only. Never real or employer data.
+- Source data and anything derived from it (`data/`, the generated seeds `dq_expected_defects.csv` and `doc_check_ground_truth.csv`) is gitignored; regenerate it locally with the scripts in `generator/`.
 - No credentials, keys or account identifiers in the repo. Use `.env` (gitignored) and `.env.example` with placeholders.
 - Generic field names; snake_case in dbt.
 - The agent and app read only from the PROD schema and the OPS tables.
-- Agent guardrails live in code (`agent/guardrails.py`), not only in prompts.
+- Agent guardrails live in code, not only in prompts: `agent/guardrails.py` (Python agent) and the `propose_decision` procedure in `snowflake/agent_tools.sql` (Cortex Agent). Keep both in step.
 - Every agent action and every publish attempt is logged.
 - External actions stay in a sandbox or behind human approval.
 - Raw data is never modified; corrections are applied as dbt overlays.
@@ -38,4 +38,3 @@ Snowflake (native tables, Cortex extraction, Cortex Analyst, semantic views), db
 - `airflow/dags/` orchestration
 - `scripts/` helpers (inject demo bad records, run pipeline)
 - `docs/` spec, feature specs, decisions, demo script
-- `specs/` Spec Kit artifacts (agent skill 1)

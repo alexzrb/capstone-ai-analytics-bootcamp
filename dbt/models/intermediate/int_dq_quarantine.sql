@@ -6,6 +6,7 @@
   - Combines contract and cash-flow failures.
   - Keeps only rules with action = 'quarantine' (see seeds/dq_rules.csv).
   - Skips approved, still valid exceptions (int_dq_exceptions).
+  - item_key (contract x rule) is the unit a person decides on in the app.
   - Every row carries contract_id: a cash-flow failure therefore also marks its
     contract, and the valid models exclude a contract together with all its
     cash flows (propagation in both directions).
@@ -27,9 +28,19 @@ rules as (
 
 ),
 
+keyed as (
+
+    select
+        *,
+        {{ contract_key() }}                       as contract_key,
+        {{ contract_key() }} || '#' || rule_id     as item_key
+    from failures
+
+),
+
 exceptions as (
 
-    select record_id, rule_id
+    select item_key
     from {{ ref('int_dq_exceptions') }}
     where valid_until is null or valid_until >= {{ reporting_date() }}
 
@@ -37,6 +48,8 @@ exceptions as (
 
 select
     f.reporting_date,
+    f.item_key,
+    f.contract_key,
     f.record_type,
     f.record_id,
     f.contract_id,
@@ -46,11 +59,10 @@ select
     f.column_name,
     f.failed_value,
     current_timestamp()::timestamp_ntz as detected_at
-from failures as f
+from keyed as f
 inner join rules as r
     on f.rule_id = r.rule_id
 left join exceptions as e
-    on f.record_id = e.record_id
-   and f.rule_id = e.rule_id
+    on f.item_key = e.item_key
 where r.action = 'quarantine'
-  and e.record_id is null
+  and e.item_key is null

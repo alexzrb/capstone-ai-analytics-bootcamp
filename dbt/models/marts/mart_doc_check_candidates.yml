@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: mart_doc_check_candidates
+    description: >
+      Input of the document-check agent: one row per validated contract with a PDF,
+      with system vs PDF values per field, deviations, extraction signals and the
+      restructuring fields. candidate_status: EXTRACTION_UNRELIABLE, DEVIATION,
+      ROUNDING_ONLY or MATCH; the agent works on everything except MATCH.
+    columns:
+      - name: pdf_file
+        data_tests: [unique, not_null]
+      - name: contract_id
+        data_tests: [not_null]
+      - name: candidate_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['EXTRACTION_UNRELIABLE', 'DEVIATION', 'ROUNDING_ONLY', 'MATCH']

@@ -15,3 +15,14 @@ logs/
 
 # Streamlit local secrets
 .streamlit/secrets.toml
+
+# Source data and everything derived from it stays out of git (CLAUDE.md rules).
+# Regenerate locally with the scripts in generator/ (see their docstrings).
+data/*
+!data/.gitkeep
+generator/data/
+generator/dbt/
+*.parquet
+# dbt seeds generated from the source data (ground truth of the test delivery and the PDFs)
+dbt/seeds/dq_expected_defects.csv
+dbt/seeds/doc_check_ground_truth.csv

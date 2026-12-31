@@ -1,17 +1,18 @@
 {#-
-  Approved data-quality exceptions: a record is accepted as valid despite
-  breaking a rule (one-off false positive, decided by a person).
-  Grain: one row per record x rule.
-
-  For now an empty placeholder with the final structure. Later it reads the
-  approved rows from OPS.DQ_EXCEPTIONS, written by the Streamlit app.
+  Approved data-quality exceptions: a quarantine item (contract x rule) is
+  accepted as valid despite breaking the rule, decided by a person in the app.
+  Grain: one row per item (latest approved decision wins).
 -#}
 
 select
-    null::varchar        as record_id,
-    null::varchar        as rule_id,
-    null::varchar        as reason,
-    null::varchar        as approved_by,
-    null::timestamp_ntz  as approved_at,
-    null::date           as valid_until
-where false
+    item_key,
+    contract_key,
+    rule_id,
+    reason,
+    decided_by   as approved_by,
+    decided_at   as approved_at,
+    valid_until
+from {{ source('ops', 'dq_decisions') }}
+where decision_type = 'EXCEPTION'
+  and status = 'APPROVED'
+qualify row_number() over (partition by item_key order by decided_at desc) = 1

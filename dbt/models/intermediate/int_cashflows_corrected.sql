@@ -2,8 +2,8 @@
   Cash flows after applying approved data-quality corrections.
   Grain: one row per cash flow, same as stg_cashflows.
 
-  For now a pass-through. In feature 09 the approved rows of OPS.DQ_CORRECTIONS
-  will be applied here as an overlay (column value replaced, raw data untouched).
+  For now a pass-through: corrections are implemented for contract columns only.
+  Cash-flow findings (F01, F02) are decided as exception or ticket.
   Corrections change values only; they never add or remove rows.
 -#}
 

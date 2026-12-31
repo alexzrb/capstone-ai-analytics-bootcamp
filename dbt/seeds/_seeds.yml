@@ -134,3 +134,41 @@ seeds:
           - accepted_values:
               arguments:
                 values: ['quarantine', 'warn_only']
+  - name: dq_expected_defects
+    description: >
+      Ground truth for the test delivery (generator/make_defect_delivery.py):
+      which test contract must be caught by which rule, and the decision a
+      reviewer would expect (correction or ticket) with the expected corrected
+      value. Ground truth for the agent evaluation (mart_agent_evaluation).
+    config:
+      column_types:
+        test_case: varchar
+        rule_id: varchar
+        contract_id: varchar
+        source_system: varchar
+        expected_decision: varchar
+        expected_new_value: varchar
+        note: varchar
+
+  - name: doc_check_ground_truth
+    description: >
+      Ground truth of the contract PDFs (generator/make_contract_pdfs.py): planted
+      defect per PDF, affected field, system vs PDF value and the expected agent
+      action. Used by assert_doc_check_cases_detected and the agent evaluation.
+    config:
+      column_types:
+        pdf_file: varchar
+        contract_id: varchar
+        source_system: varchar
+        template: varchar
+        product: varchar
+        defect_type: varchar
+        field: varchar
+        system_value: varchar
+        pdf_value: varchar
+        expected_action: varchar
+        expected_priority: varchar
+        note: varchar
+    columns:
+      - name: pdf_file
+        data_tests: [unique, not_null]

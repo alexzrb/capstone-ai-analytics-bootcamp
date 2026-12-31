@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: int_pdf_extraction_signals
+    description: >
+      Whether the extraction of a PDF can be trusted (missing key fields, low Cortex
+      scores, missing pages) and whether its instalment follows from its own terms.
+      Thresholds are dbt vars (pdf_min_score, pdf_expected_pages, ...).
+    columns:
+      - name: pdf_extraction_id
+        data_tests: [unique, not_null]
+      - name: extraction_reliable
+        data_tests: [not_null]
+
+  - name: int_contract_reconciliation
+    description: >
+      PDF vs validated system data per PDF and field, with absolute and relative
+      deviation and a match status (MATCH, ROUNDING, DEVIATION, NOT_EXTRACTED).
+    columns:
+      - name: match_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['MATCH', 'ROUNDING', 'DEVIATION', 'NOT_EXTRACTED']

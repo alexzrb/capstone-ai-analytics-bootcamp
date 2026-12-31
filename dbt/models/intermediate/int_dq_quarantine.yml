@@ -3,8 +3,7 @@ version: 2
 models:
   - name: int_dq_exceptions
     description: >
-      Approved data-quality exceptions (record accepted despite breaking a rule).
-      Empty placeholder for now; later read from OPS.DQ_EXCEPTIONS.
+      Approved data-quality exceptions per item (contract x rule), from OPS.DQ_DECISIONS.
 
   - name: int_dq_quarantine
     description: >
@@ -14,6 +13,10 @@ models:
     columns:
       - name: reporting_date
         description: Reporting date of the run.
+      - name: item_key
+        description: Decision unit, contract_key#rule_id. One decision covers all records of a contract for one rule.
+      - name: contract_key
+        description: contract_id|source_system, or record_id when the key is incomplete.
       - name: record_type
         description: contract or cashflow.
       - name: record_id

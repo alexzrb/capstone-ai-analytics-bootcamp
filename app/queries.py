@@ -1,5 +1,5 @@
 """All SQL used by the app, in one place."""
-from config import table
+from config import ops_table, table
 
 # Key of a contract as used for propagation; falls back to record_id for empty keys.
 _CONTRACT_KEY = "coalesce(contract_id || '|' || source_system, record_id)"
@@ -97,4 +97,140 @@ def contract_detail(contract_id: str, source_system: str) -> str:
         select *
         from {table('int_contracts_corrected')}
         where contract_id = '{cid}' and source_system = '{src}'
+    """
+
+
+def latest_release() -> str:
+    return f"""
+        select release_id, reporting_date, version, status, quarantine_share_pct,
+               threshold_pct, open_items, gate_result, published_at, published_by,
+               finalised_at, finalised_by
+        from {ops_table('releases')}
+        order by published_at desc
+        limit 1
+    """
+
+
+def release_history() -> str:
+    return f"""
+        select release_id, reporting_date, version, status, contracts_total,
+               contracts_quarantined, quarantine_share_pct, threshold_pct,
+               open_items, published_at
+        from {ops_table('releases')}
+        order by published_at
+    """
+
+
+# ----------------------------------------------------------------- review queue
+
+CORRECTABLE_RULES = {"C01", "C02", "C03", "C04", "C05", "C06", "C07", "C08", "C09", "C10", "C12"}
+
+
+def review_items() -> str:
+    """One row per quarantine item (contract x rule) with its latest decision."""
+    d = ops_table("dq_decisions")
+    return f"""
+        with items as (
+            select
+                item_key, contract_key, contract_id, source_system, rule_id, rule_description,
+                any_value(record_type)                                   as record_type,
+                count(*)                                                 as records,
+                max(detected_at)                                         as detected_at,
+                listagg(distinct column_name, ', ')                      as columns,
+                array_to_string(array_slice(array_agg(distinct failed_value), 0, 3), ', ') as failed_values
+            from {table('int_dq_quarantine')}
+            group by 1, 2, 3, 4, 5, 6
+        ),
+        latest as (
+            select *
+            from {d}
+            qualify row_number() over (partition by item_key order by proposed_at desc) = 1
+        )
+        select
+            i.*,
+            l.decision_type,
+            l.status          as decision_status,
+            l.proposed_by,
+            l.decided_by,
+            l.decided_at,
+            case
+                when l.status is null or l.status = 'REJECTED' then 'OPEN'
+                when l.status = 'PROPOSED' then 'PROPOSED'
+                when l.decision_type = 'TICKET' then 'TICKET'
+                when i.detected_at > l.decided_at then 'APPROVED · still failing'
+                else 'APPROVED · effective after next build'
+            end as item_status
+        from items i
+        left join latest l on i.item_key = l.item_key
+        order by i.rule_id, i.contract_key
+    """
+
+
+def proposed_decisions() -> str:
+    return f"""
+        select decision_id, item_key, contract_id, source_system, rule_id, decision_type,
+               column_name, old_value, new_value, reason, valid_until, proposed_by, proposed_at
+        from {ops_table('dq_decisions')}
+        where status = 'PROPOSED'
+        order by proposed_at
+    """
+
+
+def recent_decisions() -> str:
+    return f"""
+        select contract_id, source_system, rule_id, decision_type, column_name, old_value,
+               new_value, reason, status, proposed_by, proposed_at, decided_by, decided_at
+        from {ops_table('dq_decisions')}
+        where status in ('APPROVED', 'REJECTED')
+        order by decided_at desc
+        limit 50
+    """
+
+
+def insert_decision() -> str:
+    return f"""
+        insert into {ops_table('dq_decisions')}
+            (decision_id, item_key, contract_key, contract_id, source_system, rule_id,
+             decision_type, column_name, old_value, new_value, reason, valid_until,
+             status, reporting_date, proposed_by, proposed_at)
+        select ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PROPOSED', ?, current_user(),
+               current_timestamp()::timestamp_ntz
+    """
+
+
+def decide() -> str:
+    return f"""
+        update {ops_table('dq_decisions')}
+           set status = ?, decided_by = current_user(), decided_at = current_timestamp()::timestamp_ntz
+         where decision_id = ? and status = 'PROPOSED'
+    """
+
+
+def agent_log() -> str:
+    return f"""
+        select created_at, agent, pattern_key, items, classification, decision_type,
+               new_value, confidence, guardrail_result, guardrail_details, action,
+               llm_model, llm_response:reason::varchar as reason, run_id
+        from {ops_table('agent_action_log')}
+        order by created_at desc
+        limit 200
+    """
+
+
+def agent_evaluation() -> str:
+    return f"""
+        select *
+        from {table('mart_agent_evaluation')}
+        order by run_at desc, test_case, rule_id
+    """
+
+
+def agent_acceptance() -> str:
+    """Reviewer decisions on agent proposals (all live runs, also real data)."""
+    return f"""
+        select status, decision_type, count(*) as proposals
+        from {ops_table('dq_decisions')}
+        where proposed_by = 'DQ_AGENT'
+        group by 1, 2
+        order by 1, 2
     """

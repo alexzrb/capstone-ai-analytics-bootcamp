@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: mart_agent_evaluation
+    description: >
+      Agent evaluation: one row per agent run x ground-truth case of the test
+      delivery. Compares the DQ steward agent's proposal with the expected
+      decision (seed dq_expected_defects). Basis of the app section
+      "Agent evaluation". Runs come from OPS.AGENT_PROPOSALS (eval and live runs).
+    columns:
+      - name: run_id
+        data_tests: [not_null]
+      - name: test_case
+        data_tests: [not_null]
+      - name: proposal_state
+        description: PROPOSED (passed the guardrails), BLOCKED (guardrail or invalid answer), MISSING (case not in the agent's input).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['PROPOSED', 'BLOCKED', 'MISSING']
+      - name: decision_match
+        description: The agent's decision type equals the expected one (and passed the guardrails).
+      - name: correction_value_match
+        description: For expected corrections only - the agent proposed a correction with the expected value.
+      - name: unwanted_correction
+        description: The agent proposed a correction where a ticket was expected. The costliest error type.
+      - name: human_status
+        description: Reviewer's decision on the proposal (live runs only) - PROPOSED, APPROVED or REJECTED.

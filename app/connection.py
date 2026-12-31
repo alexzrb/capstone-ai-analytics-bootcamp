@@ -27,6 +27,7 @@ IN_SNOWFLAKE = _running_in_snowflake()
 def _local_connection():
     import snowflake.connector
 
+    snowflake.connector.paramstyle = "qmark"  # same placeholders (?) as Snowpark
     return snowflake.connector.connect(
         account=os.environ["SNOWFLAKE_ACCOUNT"],
         user=os.environ["SNOWFLAKE_USER"],
@@ -53,3 +54,19 @@ def run_query(sql: str) -> pd.DataFrame:
             cur.close()
     df.columns = [c.lower() for c in df.columns]
     return df
+
+
+def execute(sql: str, params: list | None = None) -> None:
+    """Run a write statement (INSERT/UPDATE) with ? placeholders, then clear the cache."""
+    params = params or []
+    if IN_SNOWFLAKE:
+        from snowflake.snowpark.context import get_active_session
+
+        get_active_session().sql(sql, params=params).collect()
+    else:
+        cur = _local_connection().cursor()
+        try:
+            cur.execute(sql, params)
+        finally:
+            cur.close()
+    st.cache_data.clear()

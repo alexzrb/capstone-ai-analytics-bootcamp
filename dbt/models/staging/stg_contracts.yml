@@ -13,19 +13,37 @@ models:
           - not_null
       # keys
       - name: contract_id
-        description: Contract number from the contract management system (source CMSContractNumber).
+        description: |
+          Contract number in the contract management system (source CMSContractNumber).
+          Business key: a contract is unique per contract number AND source system, never by number alone.
+          Rules: C11 (key empty), C15 (key delivered more than once).
+          A missing number cannot be derived from other fields: always a ticket to the source system.
       - name: source_system
-        description: System the contract comes from (source SourceSystem).
+        description: |
+          System the contract comes from (source SourceSystem). Part of the business key together with contract_id.
+          Cash flows reference their contract by number and source system, so an empty source system also orphans its cash flows (F01).
+          Rules: C11, C15. A missing source system is not derived: always a ticket.
       - name: customer_id
-        description: Customer number (source CustomerNumber).
+        description: |
+          Customer number (source CustomerNumber).
+          A customer belongs to exactly one customer group (customer_group_id), never to more than one.
+          Context for the agent: several contracts of the same customer or customer group point to a fleet customer.
       - name: customer_group_id
-        description: Customer group number (source CustomerGroupNumber).
+        description: |
+          Customer group number (source CustomerGroupNumber).
+          If the customer belongs to no group, the group is filled with the customer number itself (customer_group_id = customer_id).
+          One customer can never belong to more than one customer group.
       - name: dealer_id
         description: Dealer identifier (source Dealer).
 
       # contract attributes
       - name: contract_status_code
-        description: Contract status code (source Status).
+        description: |
+          Lifecycle status of the contract (source Status).
+          0 = Active: running contract, payments are scheduled.
+          1 = Inactive: the contract has ended; usually its end date is before the reporting date.
+          Inactive contracts are only in the delivery when they still have unpaid amounts, so an inactive contract should have delinquent_amount > 0.
+          Rule C01. An unknown value is corrected from the evidence: end date after the reporting date -> 0; end date on or before the reporting date with delinquent_amount > 0 -> 1. If the evidence is missing or contradictory (ended, nothing overdue): ticket.
         data_tests:
           - relationships:
               arguments:
@@ -35,7 +53,16 @@ models:
                 severity: warn
                 alias: chk_stg_contracts_contract_status_code
       - name: financial_product_group_code
-        description: Financial product group, e.g. leasing or financing (source FinancialProductGroup).
+        description: |
+          Type of financial product (source FinancialProductGroup).
+          OPLEA = Operating lease: the lessor keeps the vehicle; it is returned at the end and the residual value risk stays with the lessor.
+          OLOPT = Operating lease with an option for the customer (e.g. to buy the vehicle at the end).
+          FILEA = Finance lease: economically a financing; risks and rewards of the vehicle pass to the customer.
+          FLOPT = Finance lease with an option (e.g. purchase option at the end).
+          STFIN = Standard financing: a loan; the customer owns the vehicle.
+          Only the leasing products have a balloon / residual value: for STFIN balloon_residual_value is 0 or empty and rv_guarantee_flag = N.
+          No field tells operating from finance lease, or with from without option.
+          Rule C02. balloon_residual_value = 0 points to STFIN; > 0 to one of the four leasing products, which cannot be told apart. A written-out value such as LEASE is therefore a ticket.
         data_tests:
           - relationships:
               arguments:
@@ -49,7 +76,11 @@ models:
       - name: campaign_code
         description: Sales campaign code (source Campaign).
       - name: currency_code
-        description: Contract currency, ISO code (source ContractCurrency).
+        description: |
+          Contract currency as ISO 4217 code (source ContractCurrency). Allowed: EUR, GBP, USD.
+          Every contract must be in the currency of the borrower's country (borrower_country_code, ISO 3166 alpha-2), e.g. DE -> EUR, GB -> GBP, US -> USD.
+          Rule C03. A value that is not the country's currency (typo such as EURO, or another currency such as CHF for a German borrower) is corrected to the country's currency.
+          If the country's currency itself is not in the allowed list (e.g. CHF for a Swiss borrower) or the country is missing: ticket, to check adding the currency to the seed.
         data_tests:
           - relationships:
               arguments:
@@ -61,11 +92,21 @@ models:
 
       # dates
       - name: start_date
-        description: Contract start date (source StartDate).
+        description: |
+          Contract start date (source StartDate, delivered as DD.MM.YYYY). First day of the contract term.
+          Usually in the same month as acquisition_date; when the start is at the end of a month, the acquisition date can slide into the following month.
+          Cannot be derived from the first cash flow.
+          Rule C12 (mandatory, must be a valid date). An impossible or missing date is a ticket: the acquisition date gives the month at most, not the day.
       - name: end_date
-        description: Contract end date (source EndDate).
+        description: |
+          Contract end date (source EndDate, delivered as DD.MM.YYYY). Last day of the contract term.
+          It is on the same date as the last scheduled cash flow or after it, never before it; but it cannot be derived from the last cash flow.
+          Must be after the start date (rule C13, not yet active).
+          Rule C12 (mandatory). An impossible or missing end date is a ticket.
       - name: acquisition_date
-        description: Acquisition date of the contract (source AcquisitionDate).
+        description: |
+          Acquisition date of the contract (source AcquisitionDate).
+          Usually in the same month as start_date; for a start at the end of a month it can fall into the following month.
 
       # amounts
       - name: sales_price
@@ -73,7 +114,9 @@ models:
       - name: down_payment
         description: Down payment by the customer (source DownPayment).
       - name: balloon_residual_value
-        description: Balloon payment or residual value at contract end (source BalloonRV).
+        description: |
+          Balloon payment or residual value at contract end (source BalloonRV).
+          Non-zero only for leasing products (OPLEA, OLOPT, FILEA, FLOPT); 0 or empty for standard financing (STFIN).
       - name: commission
         description: Commission paid (source Commission).
       - name: fee
@@ -85,7 +128,10 @@ models:
       - name: net_book_value
         description: Net book value in local currency (source NBVLocalCMS).
       - name: delinquent_amount
-        description: Overdue amount (source DelinquentAmount).
+        description: |
+          Overdue amount (source DelinquentAmount).
+          Consistent with delinquent_days: an amount > 0 means delinquent_days > 0, and delinquent_days > 0 means an amount > 0.
+          Inactive contracts (status 1) are only delivered when they have an overdue amount.
 
       # rates and risk parameters
       - name: customer_rate
@@ -95,23 +141,38 @@ models:
       - name: loss_given_default
         description: Loss given default (source LGD). Check whether percent or decimal.
       - name: rating_code
-        description: Customer rating (source Rating).
+        description: |
+          Customer rating (source Rating).
+          A rating that is delivered and not 0 means a corporate fleet customer (borrower_type_code = CF).
+          Rating 0 together with a delivered score means a retail customer (RP or RSB, see risk_scorecard).
       - name: score
-        description: Customer score (source Scoring).
+        description: |
+          Customer score (source Scoring).
+          Delivered with rating 0 for retail customers (borrower types RP and RSB).
       - name: risk_scorecard
-        description: Risk model scorecard used (source RModelScorecard).
+        description: |
+          Risk model scorecard used (source RModelScorecard).
+          For retail customers (rating 0, score delivered): Private -> borrower type RP; SME or SMALL BUSINESS -> borrower type RSB.
       - name: risk_scorecard_version
         description: Version of the risk model scorecard (source RModelScorecardVersion).
 
       # delinquency and restructuring
       - name: delinquent_days
-        description: Days past due on contract level (source DelinquentDaysContract).
+        description: |
+          Days past due on contract level (source DelinquentDaysContract).
+          Consistent with delinquent_amount: days > 0 means an overdue amount > 0, and an overdue amount > 0 means days > 0.
       - name: number_of_restructurings
-        description: Number of restructurings (source NumberRestructurings).
+        description: |
+          Number of restructurings (source NumberRestructurings).
+          Consistent with restructuring_flag: > 0 means flag Y, 0 means flag N.
 
       # flags
       - name: restructuring_flag
-        description: Restructuring flag, raw code (source RestructuringFlag).
+        description: |
+          Whether the contract has been restructured (source RestructuringFlag): Y = yes, N = no.
+          A restructuring changes the original terms (e.g. lower instalments, longer term) because the customer has payment difficulties.
+          Consistent with number_of_restructurings: Y means a number > 0, N means 0.
+          Rule C04. An unknown flag is derived from number_of_restructurings: > 0 -> Y, 0 -> N.
         data_tests:
           - relationships:
               arguments:
@@ -121,7 +182,10 @@ models:
                 severity: warn
                 alias: chk_stg_contracts_restructuring_flag
       - name: triggering_event_flag
-        description: Triggering event flag, raw code (source TriggeringEventFlag).
+        description: |
+          Credit-risk triggering event (source TriggeringEventFlag). Allowed codes: 0, 1, 2, 3, 5, 6.
+          0 = no event. 1, 2, 3, 5, 6 = events that lead to a default status of the contract.
+          Rule C05. An unknown code cannot be derived (it is unclear whether a default event happened): ticket.
         data_tests:
           - relationships:
               arguments:
@@ -131,7 +195,14 @@ models:
                 severity: warn
                 alias: chk_stg_contracts_triggering_event_flag
       - name: rv_guarantee_flag
-        description: Residual value guarantee flag, raw code (source RVGuaranteeFlag).
+        description: |
+          Residual value guarantee (source RVGuaranteeFlag): who carries the risk that the vehicle is worth less than the residual value at contract end.
+          B = Brand partner guarantee: the brand or a brand partner guarantees the residual value.
+          N = No residual value: the contract has no residual value (always the case for standard financing, STFIN).
+          T = Third-party guarantee: a third party (e.g. a dealer) guarantees the residual value.
+          U = Unguaranteed: the lessor carries the residual value risk.
+          Leasing contracts are usually guaranteed (B or T), but not always (U).
+          Rule C06. An unknown code can be derived to N only when the contract is standard financing (no residual value); for leasing contracts the guarantee type cannot be derived: ticket.
         data_tests:
           - relationships:
               arguments:
@@ -143,7 +214,14 @@ models:
 
       # borrower
       - name: borrower_type_code
-        description: Borrower type code. CD = Corporate Dealer, CF = Corporate Fleet, RP = Retail Private, RSB = Retail Small Business (source BorrowerType).
+        description: |
+          Type of customer (source BorrowerType).
+          CF = Corporate Fleet: a company with several vehicles, usually several contracts under one customer group.
+          RP = Retail Private: a private person.
+          RSB = Retail Small Business: a small company or self-employed person, usually one or two vehicles.
+          CD = Corporate Dealer: in the allowed list, but there are no corporate dealer contracts in this portfolio.
+          Derivable from the risk fields: rating delivered and not 0 -> CF; rating 0 with a score -> RP if risk_scorecard = Private, RSB if risk_scorecard = SME or SMALL BUSINESS.
+          Rule C07. An unknown code (e.g. CX) is corrected from these fields; if they are missing or contradict each other: ticket.
         data_tests:
           - relationships:
               arguments:
@@ -153,13 +231,22 @@ models:
                 severity: warn
                 alias: chk_stg_contracts_borrower_type_code
       - name: borrower_country_code
-        description: Borrower country code (source BorrowerCountry).
+        description: |
+          Country of the borrower, ISO 3166 alpha-2 code (source BorrowerCountry).
+          The contract currency must be this country's currency (see currency_code).
 
       # vehicle / asset
       - name: vin
         description: Vehicle identification number (source VIN).
       - name: brand_code
-        description: Vehicle brand code (source Brand).
+        description: |
+          Vehicle brand (source Brand; generic descriptions, no brand names in this repo).
+          MB = main premium brand (passenger cars, vans, trucks, buses).
+          FU = truck brand (light and medium commercial vehicles).
+          SM = small city-car brand.
+          OO = all other brands.
+          Cannot be derived from the VIN.
+          Rule C08. Unknown brand codes are a ticket.
         data_tests:
           - relationships:
               arguments:
@@ -169,7 +256,10 @@ models:
                 severity: warn
                 alias: chk_stg_contracts_brand_code
       - name: asset_type_segment_code
-        description: Asset type segment code (source AssetTypeSegment).
+        description: |
+          Segment of the financed asset (source AssetTypeSegment).
+          PC = Passenger car, VA = Van, CV = Commercial vehicle (truck), BU = Bus, OO = Other.
+          Rule C09. Codes outside this list (e.g. TR) are invalid: ticket to the source system, not mapped to an existing segment.
         data_tests:
           - relationships:
               arguments:
@@ -179,7 +269,11 @@ models:
                 severity: warn
                 alias: chk_stg_contracts_asset_type_segment_code
       - name: new_used_code
-        description: New or used vehicle code (source NewUsed).
+        description: |
+          Whether the vehicle was new or used when the contract started (source NewUsed): N = new, U = used.
+          Demo vehicles count as used.
+          Used vehicles have no list price (list_price empty); a list price points to a new vehicle.
+          Rule C10. D (demo) is corrected to U. Other unknown values: list price present points to N, empty to U.
         data_tests:
           - relationships:
               arguments:
@@ -191,4 +285,5 @@ models:
       - name: asset_model_date
         description: Model date of the asset (source AssetModelDate).
       - name: list_price
-        description: List price of the asset (source ListPrice).
+        description: |
+          List price of the asset when new (source ListPrice). Empty for used vehicles (new_used_code = U).

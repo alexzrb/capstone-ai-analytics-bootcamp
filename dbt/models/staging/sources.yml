@@ -10,3 +10,28 @@ sources:
         description: One row per contract, from the contract management system export.
       - name: capstone_raw_cashflows
         description: One row per contract x scheduled payment.
+      - name: pdf_extraction_raw
+        description: >
+          Cortex AI_EXTRACT answers per contract PDF and run (VARIANT: response,
+          scoring.scores, error). Written by snowflake/extract_documents.sql.
+      - name: pdf_parse_raw
+        description: >
+          Cortex AI_PARSE_DOCUMENT result per contract PDF and run (VARIANT:
+          value.pages[].content, error). Written by snowflake/extract_documents.sql.
+
+  - name: ops
+    description: >
+      Operational tables written by the app and by register_release
+      (decisions, releases). Created by the macro create_ops_tables.
+    database: "{{ env_var('SNOWFLAKE_DATABASE') }}"
+    schema: "{{ env_var('SNOWFLAKE_SCHEMA') }}_OPS"
+    tables:
+      - name: dq_decisions
+        description: >
+          One row per decision on a quarantine item (contract x rule):
+          EXCEPTION, CORRECTION or TICKET, with status PROPOSED, APPROVED or REJECTED.
+      - name: agent_proposals
+        description: >
+          One row per agent run x quarantine item: what the DQ steward agent
+          proposed (or would have proposed in eval mode), with guardrail result.
+          Written by agent/dq_steward.py; input of mart_agent_evaluation.
