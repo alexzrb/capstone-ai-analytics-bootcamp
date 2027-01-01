@@ -1,8 +1,8 @@
 -- =============================================================================
--- load_test_delivery.sql
+-- 03_load_test_delivery.sql
 -- Appends the test delivery with deliberate defects to the RAW tables.
--- Run AFTER load_raw.sql (which recreates the tables from the clean files).
--- To remove the test data, simply run load_raw.sql again.
+-- Run AFTER 02_load_raw.sql (which recreates the tables from the clean files).
+-- To remove the test data, simply run 02_load_raw.sql again.
 --
 -- 1. Create the files:   uv run python generator/make_defect_delivery.py --contracts <path> --cashflows <path>
 -- 2. Upload them to the stage (Snowsight or CLI):

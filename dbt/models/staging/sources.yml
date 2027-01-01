@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: raw
-    description: Source files loaded as-is into Snowflake (all columns VARCHAR). See snowflake/load_raw.sql.
+    description: Source files loaded as-is into Snowflake (all columns VARCHAR). See snowflake/02_load_raw.sql.
     database: "{{ env_var('SNOWFLAKE_DATABASE') }}"
     schema: "{{ env_var('SNOWFLAKE_SCHEMA') }}"
     tables:
@@ -13,11 +13,11 @@ sources:
       - name: pdf_extraction_raw
         description: >
           Cortex AI_EXTRACT answers per contract PDF and run (VARIANT: response,
-          scoring.scores, error). Written by snowflake/extract_documents.sql.
+          scoring.scores, error). Written by snowflake/04_extract_documents.sql.
       - name: pdf_parse_raw
         description: >
           Cortex AI_PARSE_DOCUMENT result per contract PDF and run (VARIANT:
-          value.pages[].content, error). Written by snowflake/extract_documents.sql.
+          value.pages[].content, error). Written by snowflake/04_extract_documents.sql.
 
   - name: ops
     description: >

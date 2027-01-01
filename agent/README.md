@@ -2,7 +2,7 @@
 
 > **Status: experimental, not maintained as the production path.**
 > The data-quality steward in production is the **Cortex Agent `DQ_STEWARD_AGENT`**
-> (feature 10): tools in `snowflake/agent_tools.sql`, definition in
+> (feature 10): tools in `snowflake/05_agent_tools.sql`, definition in
 > `snowflake/agents/dq_steward_agent.md`.
 
 This folder holds the first version of the steward: a fixed Python loop that groups

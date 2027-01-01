@@ -20,7 +20,7 @@ vars:
   # Amounts: optional minus, digits, optional comma + decimals, no thousands separator
   raw_amount_pattern: "-?[0-9]+(,[0-9]+)?"
   # Release gate: maximum share of quarantined contracts in percent
-  quarantine_threshold_pct: 2.0
+  quarantine_threshold_pct: 1.0
   # document check (feature 03)
   pdf_min_score: 0.8              # below this Cortex score a key field counts as unreliable
   pdf_expected_pages: 2           # every contract template has two pages

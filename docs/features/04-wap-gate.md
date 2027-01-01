@@ -1,46 +1,40 @@
-# Feature 04: Write-Audit-Publish release gate
+# Feature 04: Write-Audit-Publish (release gate)
 
 ## Goal
-Only audited loads reach PROD; a systemic problem never gets published, and the previous version stays live.
+Only audited data reaches the reporting layer. Data is written and audited on the working side (staging, overlay, checks, quarantine, review); the published marts receive a reporting month only when its release is **FINAL**. The marts keep one version per reporting month and the history of all months.
+
+## Design
+| Step | What | Where |
+|---|---|---|
+| **Write** | load RAW, `dbt build` staging, overlay, checks, quarantine, valid models, work marts | dbt schema; `dbt build` (default selector excludes published models) |
+| **Audit** | dbt tests, quarantine rules, review loop (app, DQ steward, document check), release register with gate: quarantine share <= 1 % else BLOCKED; FINAL when no item is open | `dbt run-operation register_release`, OPS.RELEASES |
+| **Publish** | write the reporting month into the published marts; refused unless the reporting date has a FINAL release | `dbt build --select tag:published`; guard macro `assert_release_final` |
+
+- Published marts (tag `published`): `fct_contract` (incremental, delete+insert per reporting month: a month is replaced as a whole, other months stay) and `dim_customer` (incremental upsert on customer: new customers added, attributes updated, nobody removed).
+- Work marts (normal build, not published): `mart_doc_check_candidates`, evaluation views. They serve the review side.
+- The semantic view and the portfolio chat read the published marts: every figure is final. `get_release_status` is dropped.
+- Reopen (exception, manual): `update OPS.RELEASES set status = 'REOPENED' where reporting_date = ... and status = 'FINAL'`, then decide, build, register, publish again. `register_release` only locks on status FINAL, so a reopened date gets a new version; the republish replaces that month in the marts.
 
 ## Acceptance criteria
-- [ ] dbt builds into the AUDIT schema; agent, app and semantic view read only PROD
-- [ ] Load with a key-integrity violation → publish blocked
-- [ ] Quarantine share > 2% of contracts → publish blocked
-- [ ] Row count deviates > ±10% from the last published load → publish blocked
-- [ ] Clean load → AUDIT swapped into PROD atomically
-- [ ] Every attempt logged in OPS.PUBLISH_LOG (timestamp, result, failed criteria)
-- [ ] A blocked publish leaves PROD unchanged
-- [ ] Demo: a cash-flow file loaded twice is blocked by the gate
-
-### Releases
-- [ ] OPS.RELEASES: release_id, reporting_date, version, status, open_items, published_at, finalised_at, finalised_by, gate_result
-- [ ] Each publish creates a new version per reporting date (`2026-12-31_v1`, `_v2`, ...) with status PRELIMINARY; a blocked attempt is logged as BLOCKED
-- [ ] A release becomes FINAL when open items = 0 (every quarantine case and proposal decided) and the correction run has gone through
-- [ ] A FINAL reporting date cannot be overwritten; changes only as a deliberate new version
-- [ ] Agent results and quarantine entries carry release_id / reporting_date
-- [ ] Each release stores a snapshot of quarantine figures per rule (count, share) for the trend in the app
-- [ ] First version: release register written after a successful dbt build; full AUDIT/PROD gate and schema swap afterwards
-
-### Reporting-date checks (batch level, severity error)
-- [ ] reporting_date present
-- [ ] Later: one date per file and contracts/cash flows matching (only if the files carry a date column)
-- [ ] Later: plausible (not in the future, month-end if monthly) and consistent with release history
-
-## Plan
-dbt target `audit`; gate checks as SQL/macro reading audit models and OPS history; publish via `ALTER SCHEMA AUDIT SWAP WITH PROD` in a macro or script; orchestration in feature 08.
+- [ ] `dbt build` (no selection) never writes the published marts (`selectors.yml`, default selector)
+- [ ] `dbt build --select tag:published` fails without changing the marts when the reporting date is not FINAL
+- [ ] With a FINAL release the month is written; publishing the same month again replaces it; other months stay
+- [ ] `dim_customer` keeps customers of earlier months and updates attributes
+- [ ] Release gate: quarantine share above 1 % -> BLOCKED (cannot become FINAL, so never published)
+- [ ] Reopen procedure documented (README)
+- [ ] Semantic view: key per month, instruction "figures are final; filter one reporting date unless a trend is asked"
 
 ## Tasks
-1. AUDIT/PROD targets and PUBLISH_LOG table
-2. Gate check macro (three criteria)
-3. Publish macro (swap) + logging
-4. Test cases for each criterion (pass and block)
-5. Demo injection script for the systemic defect
+1. [x] Threshold 1 % (dbt var, macro default, app default)
+2. [x] `selectors.yml` default selector without `tag:published`
+3. [x] Guard macro `assert_release_final` as pre-hook of the published models
+4. [x] `fct_contract` incremental per month, `dim_customer` upsert, tests per month
+5. [x] Semantic view key and instructions; drop `get_release_status`
+6. [ ] First publish with `--full-refresh` after the next FINAL
 
 ## Decisions
-- Schema swap instead of Iceberg branches (native tables, simpler, atomic).
-- Thresholds initial: 2% quarantine share, ±10% row count.
-- 2026-12-28: Status (PRELIMINARY / FINAL / BLOCKED) lives in OPS.RELEASES, not in the data models; data carries release_id and reporting_date.
-- 2026-12-28: Reporting date set centrally as dbt variable for now; later in OPS.LOAD_CONTROL with Airflow and the app.
-- 2026-12-28: PROD holds only the current reporting date for now; reporting_date is part of the fact keys so monthly history can be added later.
-- 2026-12-28: The PDF agent runs on preliminary releases.
+- 2027-01-01: Publish = writing the published marts, triggered by a FINAL release (replaces the earlier AUDIT/PROD schema-swap plan: simpler, same WAP principle, no copies).
+- 2027-01-01: History per reporting month in the marts, one version per month (the latest publish replaces the month).
+- 2027-01-01: Quarantine threshold 1 % (was 2 %). Releases keep the threshold they were registered with.
+- 2027-01-01: Corrections after FINAL are an exception: reopen by SQL (status REOPENED, kept as audit trail), then the normal cycle.
+- 2027-01-01: Row-count and duplicate-load checks not built (not needed for the capstone).

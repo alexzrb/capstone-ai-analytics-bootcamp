@@ -151,7 +151,7 @@ contract_number, customer_number, vehicle make and type, financed amount, monthl
 | --- | --- |
 | staging | stg_contracts, stg_cashflows, stg_pdf_extractions |
 | intermediate | int_contracts_corrected, int_cashflows_corrected (staging + approved DQ_CORRECTIONS overlay), int_dq_quarantine, int_cashflow_agg_by_contract, int_contract_reconciliation |
-| marts | fct_cashflow, fct_contract, dim_customer, dim_vehicle, dim_dealer, dim_date, mart_doc_check_candidates (agent input) |
+| marts | fct_contract, dim_customer (sums in the semantic view), mart_doc_check_candidates (agent input); evaluation views mart_agent_evaluation, mart_doc_check_evaluation. fct_cashflow possibly later |
 
 ### 7.2 Agent input mart (mart_doc_check_candidates)
 
@@ -171,7 +171,7 @@ One row per validated contract with a PDF: contract_id; system values and extrac
 
 **Batch level (release gate):** the load is published only if all hold:
 - key integrity intact (no duplicate keys, no orphaned cash flows)
-- quarantine share ≤ threshold (initial: 2% of contracts)
+- quarantine share ≤ threshold (1% of contracts)
 - row count within ±10% of the previous published load
 
 **Publish:** `ALTER SCHEMA AUDIT SWAP WITH PROD`. Every attempt is logged in OPS.PUBLISH_LOG (timestamp, result, failed criteria).

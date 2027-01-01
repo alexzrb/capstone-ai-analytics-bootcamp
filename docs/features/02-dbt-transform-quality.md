@@ -26,8 +26,10 @@ Clean, typed models from RAW to marts, where failing records are quarantined wit
 - [ ] Smoke check: valid + quarantined = staging, for contracts and cash flows
 
 ### Marts and run results
-- [ ] Marts: fct_cashflow, fct_contract (key: reporting_date + contract_id), dim_customer, dim_vehicle, dim_dealer, dim_date
-- [ ] `int_cashflow_agg_by_contract` aggregates the cash flows to one row per contract
+- [ ] `fct_contract`: one row per validated contract (key: contract_id + source_system, per reporting date); measures net book value, delinquent amount, exposure (= net book value + delinquent amount), sales price, financed amount, balloon/RV, rate; contract attributes as codes, incl. rating and score (contract-level, depend on signing date); derived date columns (start/end year, remaining term, maturity bucket)
+- [ ] `dim_customer`: one row per customer, descriptive only: customer group, borrower type, borrower country (no rating, no sums)
+- [ ] Sums (net book value, delinquencies, exposure per customer, group, borrower type) are computed in the semantic view (feature 07), not stored in the marts
+- [ ] Test: each customer has one borrower type (warn; the dimension takes the most frequent, then the latest contract)
 - [ ] Run results loaded into OPS.DQ_RUN_RESULTS for the dashboard trend
 - [ ] `dbt build` passes end to end on clean data
 
@@ -44,7 +46,7 @@ Layers: RAW (all VARCHAR) → staging (1:1, typed) → corrected (overlay) → f
 7. Cash-flow rules F01–F03
 8. Quarantine model with propagation
 9. Valid models and safety tests
-10. Aggregation and marts
+10. Marts: `fct_contract`, `dim_customer`
 11. Run-results loading into OPS
 
 ## Open
@@ -62,3 +64,8 @@ Layers: RAW (all VARCHAR) → staging (1:1, typed) → corrected (overlay) → f
 - 2026-12-28: Quarantine stores IDs + rule + failed value, not the full record.
 - 2026-12-28: A failing cash flow quarantines its contract, and vice versa.
 - 2026-12-28: Publishing does not wait for decisions; quarantined records follow on a later run.
+- 2026-12-31: Marts reduced to `fct_contract` and `dim_customer`. No `fct_cashflow` for now (maybe later), no `dim_vehicle`, `dim_dealer`, `dim_date` (dates handled by semantic-view time dimensions and derived columns on the fact). `int_cashflow_agg_by_contract` dropped.
+- 2026-12-31: Exposure = net book value + delinquent amount. Amounts summed across currencies without conversion (known simplification). Inactive contracts included.
+- 2026-12-31: Rating and score stay on the fact (they depend on when the contract was signed). Borrower type is one per customer (checked; only generated test contracts differ).
+- 2026-12-31: Product type (financing vs leasing, from the product group) is defined in the semantic view, not stored on the fact.
+- 2026-12-31: The marts hold codes only. The code-list seeds (contract_statuses, financial_product_groups, asset_type_segments, new_used_types, borrower_types) are used directly as dimensions in the semantic view for the labels.

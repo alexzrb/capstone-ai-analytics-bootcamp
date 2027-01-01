@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: sv_contract_portfolio
+    description: >
+      Snowflake semantic view of the contract portfolio (feature 07), read by Cortex
+      Analyst: fct_contract, dim_customer, the code-list seeds and two grain helpers.
+      Metric scopes in docs/features/07-semantic-view-chat.md.
+
+  - name: sv_grain_customer_group
+    description: >
+      Technical helper of sv_contract_portfolio, not a dimension: one row per customer
+      group (key only), the grain for the Herfindahl index on exposure.
+    columns:
+      - name: customer_group_id
+        data_tests: [unique, not_null]
+
+  - name: sv_grain_dealer
+    description: >
+      Technical helper of sv_contract_portfolio, not a dimension: one row per dealer
+      (key only), the grain for the Herfindahl index on acquisition volume.
+    columns:
+      - name: dealer_id
+        data_tests: [unique, not_null]

@@ -1,5 +1,5 @@
 -- =============================================================================
--- extract_documents.sql
+-- 04_extract_documents.sql
 -- Feature 03, task 4: read the contract PDFs with Cortex (approach of the
 -- bootcamp unstructured-data lab, day 1).
 --

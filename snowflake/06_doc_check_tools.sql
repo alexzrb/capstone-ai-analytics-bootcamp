@@ -1,5 +1,5 @@
 -- =============================================================================
--- doc_check_tools.sql
+-- 06_doc_check_tools.sql
 -- Custom tools of the Cortex Agent DOC_CHECK_AGENT (feature 05), as stored
 -- procedures. Safe to re-run (CREATE OR REPLACE).
 --

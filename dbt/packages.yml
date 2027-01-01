@@ -1,0 +1,6 @@
+# dbt packages (install with: dbt deps)
+packages:
+  # Materialization "semantic_view" for Snowflake semantic views (feature 07),
+  # the same package and version as in the bootcamp's class 4 extra material.
+  - package: Snowflake-Labs/dbt_semantic_view
+    version: 1.0.6

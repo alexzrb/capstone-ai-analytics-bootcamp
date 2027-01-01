@@ -40,7 +40,7 @@ Out (for now): semantic view and business questions (feature 07), exceptions, ru
 
 ## Acceptance criteria
 - [x] Role can create agents and procedures in the schema (checked in Snowsight)
-- [x] Four procedures created from `snowflake/agent_tools.sql`, each callable on its own with `call ...`
+- [x] Four procedures created from `snowflake/05_agent_tools.sql`, each callable on its own with `call ...`
 - [x] `propose_decision` refuses every guardrail violation (one manual test per rule above)
 - [x] Agent created with the four tools, model and instructions from `snowflake/agents/dq_steward_agent.md`
 - [x] "Review item <item_key>" in Snowsight: the agent calls the tools, explains its evidence and writes one PROPOSED decision

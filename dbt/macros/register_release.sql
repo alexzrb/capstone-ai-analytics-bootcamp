@@ -16,7 +16,7 @@
 {% macro register_release() %}
 
     {%- set ops = ops_schema() -%}
-    {%- set threshold = var('quarantine_threshold_pct', 2.0) | float -%}
+    {%- set threshold = var('quarantine_threshold_pct', 1.0) | float -%}
 
     {# ---- OPS objects ---- #}
     {% do create_ops_tables() %}

@@ -1,5 +1,5 @@
 -- =============================================================================
--- setup.sql
+-- 01_setup.sql
 -- One-time setup of the Snowflake objects for loading the capstone source data.
 -- Safe to re-run (IF NOT EXISTS).
 --
@@ -44,7 +44,7 @@ CREATE FILE FORMAT IF NOT EXISTS CSV_SEMI_CONTRACT_CASHFLOW
 
 -- -----------------------------------------------------------------------------
 -- The stage for the contract PDFs (CAPSTONE_SOURCE_DOCS) is created in
--- extract_documents.sql (feature 03).
+-- 04_extract_documents.sql (feature 03).
 -- -----------------------------------------------------------------------------
 
 -- Verify

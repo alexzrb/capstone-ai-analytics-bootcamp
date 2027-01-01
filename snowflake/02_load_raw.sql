@@ -1,10 +1,10 @@
 -- =============================================================================
--- load_raw.sql
+-- 02_load_raw.sql
 -- Loads the contract and cash-flow CSVs from the stage into RAW tables.
 -- Every column is loaded as VARCHAR; types are set deliberately in dbt staging
 -- (decimal comma, date formats, leading zeros). Raw data is never modified.
 --
--- Prerequisite: setup.sql has run, and the files are on the stage:
+-- Prerequisite: 01_setup.sql has run, and the files are on the stage:
 --   @CAPSTONE_SOURCE_DATA/contracts/   contract file(s)
 --   @CAPSTONE_SOURCE_DATA/cashflows/   cash-flow file(s)
 --

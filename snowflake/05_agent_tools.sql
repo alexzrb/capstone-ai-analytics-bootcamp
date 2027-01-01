@@ -1,5 +1,5 @@
 -- =============================================================================
--- agent_tools.sql
+-- 05_agent_tools.sql
 -- Custom tools of the Cortex Agent DQ_STEWARD_AGENT (feature 10), as stored
 -- procedures. Safe to re-run (CREATE OR REPLACE).
 --

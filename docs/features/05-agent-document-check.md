@@ -19,7 +19,7 @@ Same pattern as the DQ steward (feature 10): Cortex Agent in Snowflake, custom t
 
 Team, priority and status are set in code from the root cause, not by the LLM.
 
-## Tools (custom tools = stored procedures, `snowflake/doc_check_tools.sql`)
+## Tools (custom tools = stored procedures, `snowflake/06_doc_check_tools.sql`)
 | Tool | Input | Returns |
 |---|---|---|
 | `get_doc_check_cases` | `max_items`, `status_filter` | open candidates without a task: file, contract, status, deviating fields; a `run_id` |
@@ -48,7 +48,7 @@ task_id, run_id, pdf_file, contract_id, source_system, root_cause, action, team,
 
 ## Acceptance criteria
 - [x] OPS.REVIEW_QUEUE created by `dbt build`
-- [x] Four procedures created from `snowflake/doc_check_tools.sql`, each callable on its own
+- [x] Four procedures created from `snowflake/06_doc_check_tools.sql`, each callable on its own
 - [x] `create_review_task` refuses every guardrail violation (one manual test per rule)
 - [x] Agent `DOC_CHECK_AGENT` created in Snowsight from `snowflake/agents/doc_check_agent.md`
 - [x] Single cases: one per defect type gets the expected action

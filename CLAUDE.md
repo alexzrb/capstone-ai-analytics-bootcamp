@@ -23,7 +23,7 @@ Snowflake (native tables, Cortex extraction, Cortex Analyst, semantic views), db
 - No credentials, keys or account identifiers in the repo. Use `.env` (gitignored) and `.env.example` with placeholders.
 - Generic field names; snake_case in dbt.
 - The agent and app read only from the PROD schema and the OPS tables.
-- Agent guardrails live in code, not only in prompts: `agent/guardrails.py` (experimental Python agent) and the `propose_decision` procedure in `snowflake/agent_tools.sql` (Cortex Agent). Keep both in step.
+- Agent guardrails live in code, not only in prompts: `agent/guardrails.py` (experimental Python agent) and the `propose_decision` procedure in `snowflake/05_agent_tools.sql` (Cortex Agent). Keep both in step.
 - Every agent action and every publish attempt is logged.
 - External actions stay in a sandbox or behind human approval.
 - Raw data is never modified; corrections are applied as dbt overlays.

@@ -1,7 +1,7 @@
 """Hard rules for proposals of the EXPERIMENTAL Python steward (agent/README.md).
 
 Enforced in code, independent of the prompt. The production rules live in the
-propose_decision procedure (snowflake/agent_tools.sql); keep both in step.
+propose_decision procedure (snowflake/05_agent_tools.sql); keep both in step.
 """
 import re
 

@@ -21,7 +21,7 @@ Render with reportlab; scan effect via pypdfium2 + Pillow (image-only PDF, rotat
 1. [x] PDF templates (3 layouts)
 2. [x] Rendering script with defect injection and ground truth
 3. [x] Scan-effect step (tested on synthetic sample data; first run on the real source pending)
-4. [x] Stage + Cortex extraction (`snowflake/extract_documents.sql`; fallback load not needed so far)
+4. [x] Stage + Cortex extraction (`snowflake/04_extract_documents.sql`; fallback load not needed so far)
 5. [x] Extraction-signal model
 6. [x] Reconciliation model and agent input mart
 7. [x] Check: every ground-truth case appears correctly in the mart or quarantine (`assert_doc_check_cases_detected`: 60 of 60)
@@ -35,7 +35,7 @@ Render with reportlab; scan effect via pypdfium2 + Pillow (image-only PDF, rotat
 - 2026-12-31: Names, addresses, lessor, brand names and VINs on the documents are made up; contract, customer and dealer numbers and amounts come from the source.
 - 2026-12-31: pypdfium2 instead of PyMuPDF for the scan effect (installs as a plain wheel on Windows).
 - 2026-12-31: 30 % loan documents (`LOAN_SHARE`), although the portfolio has about 10 % financing: both layouts get every defect type (balloon stays leasing only).
-- 2026-12-31: Extraction follows the bootcamp unstructured-data lab (`snowflake/extract_documents.sql`): AI_EXTRACT directly on each PDF for the fields (with scores as extraction confidence), AI_PARSE_DOCUMENT (LAYOUT, per page) for the document text the agent and Cortex Search read. No second extraction from the parsed text: no method comparison needed.
+- 2026-12-31: Extraction follows the bootcamp unstructured-data lab (`snowflake/04_extract_documents.sql`): AI_EXTRACT directly on each PDF for the fields (with scores as extraction confidence), AI_PARSE_DOCUMENT (LAYOUT, per page) for the document text the agent and Cortex Search read. No second extraction from the parsed text: no method comparison needed.
 - 2026-12-31: First extraction run (60 PDFs): all 50 readable documents correct on every key field (incl. both templates, light scans, wrong documents). Poor scans: Cortex guesses values instead of NOT_FOUND, but scores drop to 0.12-0.32 (clean 0.92-0.98). Page missing / cut off: missing values come back NOT_FOUND; on 3 documents Cortex derived the financed amount from page 1 (price - down payment).
 - 2026-12-31: Extraction signals: unreliable if a key field (contract number, financed amount, instalment, rate) is NOT_FOUND or scores below 0.8, or if the document has fewer pages than its template. Text length is not a signal (old template is shorter; poor scans have normal length).
 - 2026-12-31: Mart status per document: EXTRACTION_UNRELIABLE (checked first), DEVIATION, ROUNDING_ONLY, MATCH; first run 29 / 5 / 16 / 10 as planted. JSON null from Cortex must be cast (`:error::varchar is null`).

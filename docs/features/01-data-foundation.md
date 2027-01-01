@@ -15,13 +15,13 @@ Reproducible, anonymised source data in the repo and loaded into Snowflake RAW, 
 - [ ] No credentials committed; `.env.example` lists required variables
 
 ## Plan
-DuckDB script in `generator/` reads the existing test files, samples contracts, anonymises, writes Parquet. `snowflake/setup.sql` creates objects. `scripts/load_raw.py` (or SQL) runs PUT + COPY INTO.
+DuckDB script in `generator/` reads the existing test files, samples contracts, anonymises, writes Parquet. `snowflake/01_setup.sql` creates objects. `scripts/load_raw.py` (or SQL) runs PUT + COPY INTO.
 
 ## Tasks
 1. Inspect existing test files and map columns to the generic schema (PROJECT_SPEC 5.3, 5.4) — done when mapping table is in DATA_DICTIONARY
 2. Reduction + anonymisation script — done when output passes the row-count and orphan checks
 3. Write Parquet, check file sizes — done when all files < 50 MB
-4. `snowflake/setup.sql` — done when it runs clean on an empty account
+4. `snowflake/01_setup.sql` — done when it runs clean on an empty account
 5. Load script — done when RAW counts match the files
 6. Count proof query saved in `snowflake/checks.sql`
 
