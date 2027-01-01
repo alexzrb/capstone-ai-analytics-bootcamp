@@ -2,7 +2,7 @@
 -- The body is Snowflake's CREATE SEMANTIC VIEW syntax (from TABLES on), not a select;
 -- dbt adds CREATE OR REPLACE SEMANTIC VIEW. A warning "extraneous input 'TABLES'" is expected.
 -- Active = contract_status_code '0'. Metric scopes: docs/features/07-semantic-view-chat.md
-{{ config(materialized='semantic_view') }}
+{{ config(materialized='semantic_view', tags=['published']) }}
 
 TABLES (
     contracts AS {{ ref('fct_contract') }}

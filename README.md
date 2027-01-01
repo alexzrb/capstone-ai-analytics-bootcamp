@@ -32,6 +32,7 @@ portfolio chat. A Streamlit app shows data quality, the review queue and the rel
 ## Runbook
 
 Steps 1-9 set everything up and run it once. The monthly cycle below repeats steps 10-15.
+To start from scratch, first run `snowflake/00_reset_capstone.sql` (removes the capstone data; agents, tools and stages are kept).
 
 ### Load
 
@@ -72,7 +73,7 @@ Set `DBT_REPORTING_DATE` in `dbt/.env` to the new month, load the month's files 
 | 12 | Review data quality | DQ steward in Snowsight: "Work through all open items." Then approve or reject the proposals in the app (exceptions are decided by a person) |
 | 13 | Apply the decisions | `dbt build --select source:ops.dq_decisions+` |
 | 14 | Register again | `dbt run-operation register_release`; repeat 12-14 until **FINAL** |
-| 15 | Publish | `dbt build --select tag:published` - writes the month into `fct_contract` and `dim_customer`; refused unless the reporting date is FINAL. First publish ever: add `--full-refresh` |
+| 15 | Publish | `dbt build --select tag:published` - writes the month into `fct_contract` and `dim_customer` and (re)builds the semantic view on them; refused unless the reporting date is FINAL. First publish ever (or after a reset): add `--full-refresh` |
 
 Document check (any time after step 10): ask `DOC_CHECK_AGENT` to "work through the open
 document-check cases". Portfolio questions: ask `PORTFOLIO_CHAT_AGENT` (final data only).
@@ -118,7 +119,7 @@ in the marts). The REOPENED row stays as the audit trail.
 
 | Folder | Contents |
 |---|---|
-| `snowflake/` | numbered setup, load, extraction and agent-tool scripts; agent definitions in `snowflake/agents/` |
+| `snowflake/` | numbered reset, setup, load, extraction and agent-tool scripts; agent definitions in `snowflake/agents/` |
 | `generator/` | test delivery and contract PDF generators (read your extracts, never change them) |
 | `dbt/` | staging, intermediate (checks, quarantine, valid), marts (published and work marts), semantic view, seeds, tests, macros (OPS tables, release, publish guard) |
 | `app/` | Streamlit app |

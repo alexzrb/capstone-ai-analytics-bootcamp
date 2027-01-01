@@ -10,7 +10,7 @@ Only audited data reaches the reporting layer. Data is written and audited on th
 | **Audit** | dbt tests, quarantine rules, review loop (app, DQ steward, document check), release register with gate: quarantine share <= 1 % else BLOCKED; FINAL when no item is open | `dbt run-operation register_release`, OPS.RELEASES |
 | **Publish** | write the reporting month into the published marts; refused unless the reporting date has a FINAL release | `dbt build --select tag:published`; guard macro `assert_release_final` |
 
-- Published marts (tag `published`): `fct_contract` (incremental, delete+insert per reporting month: a month is replaced as a whole, other months stay) and `dim_customer` (incremental upsert on customer: new customers added, attributes updated, nobody removed).
+- Published models (tag `published`): the semantic view `sv_contract_portfolio` and its grain helpers (built after the marts, because they read them), and the marts `fct_contract` (incremental, delete+insert per reporting month: a month is replaced as a whole, other months stay) and `dim_customer` (incremental upsert on customer: new customers added, attributes updated, nobody removed).
 - Work marts (normal build, not published): `mart_doc_check_candidates`, evaluation views. They serve the review side.
 - The semantic view and the portfolio chat read the published marts: every figure is final. `get_release_status` is dropped.
 - Reopen (exception, manual): `update OPS.RELEASES set status = 'REOPENED' where reporting_date = ... and status = 'FINAL'`, then decide, build, register, publish again. `register_release` only locks on status FINAL, so a reopened date gets a new version; the republish replaces that month in the marts.

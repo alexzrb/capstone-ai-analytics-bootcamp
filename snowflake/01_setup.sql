@@ -8,9 +8,9 @@
 -- identifiers; keep the placeholders in the repo version.
 -- =============================================================================
 
-SET db_name     = 'BOOTCAMP';
-SET schema_name = 'STUDENT_SANDOR';
-SET wh_name     = 'COMPUTE_WH';
+SET db_name     = '<YOUR_DATABASE>';
+SET schema_name = '<YOUR_SCHEMA>';
+SET wh_name     = '<YOUR_WAREHOUSE>';
 
 USE WAREHOUSE IDENTIFIER($wh_name);
 USE DATABASE  IDENTIFIER($db_name);
