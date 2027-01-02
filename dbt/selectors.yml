@@ -1,6 +1,8 @@
 # Write-Audit-Publish (feature 04): a plain `dbt build` writes and audits, but never
 # touches the published marts. Publish explicitly, after a FINAL release:
 #   dbt build --select tag:published
+# The default selector only applies when no --select / --exclude is given. With your own
+# selection, add --exclude tag:published (e.g. dbt build --select x+ --exclude tag:published).
 selectors:
   - name: write_audit
     description: Everything except the published marts (default for dbt build / run / test).

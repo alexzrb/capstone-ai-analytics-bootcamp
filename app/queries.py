@@ -28,57 +28,6 @@ def kpis() -> str:
     """
 
 
-def triggered_rules() -> str:
-    """One row per triggered rule x source system."""
-    return f"""
-        with failures as (
-            select * from {table('int_dq_contract_failures')}
-            union all
-            select * from {table('int_dq_cashflow_failures')}
-        ),
-        contracts_per_source as (
-            select source_system, count(*) as contracts
-            from {table('int_contracts_corrected')}
-            group by 1
-        ),
-        agg as (
-            select
-                f.rule_id,
-                f.source_system,
-                count(distinct coalesce(f.contract_id || '|' || f.source_system, f.record_id)) as affected_contracts,
-                count(distinct case when f.record_type = 'cashflow' then f.record_id end) as affected_cashflows,
-                array_to_string(array_slice(array_agg(distinct f.failed_value), 0, 3), ', ') as example_values
-            from failures f
-            group by 1, 2
-        )
-        select
-            a.rule_id,
-            r.description,
-            r.record_type,
-            r.action,
-            a.source_system,
-            a.affected_contracts,
-            round(a.affected_contracts * 100.0 / nullif(c.contracts, 0), 3) as pct_of_source_contracts,
-            a.affected_cashflows,
-            a.example_values
-        from agg a
-        join {table('dq_rules')} r on a.rule_id = r.rule_id
-        left join contracts_per_source c on a.source_system = c.source_system
-        order by a.affected_contracts desc, a.rule_id, a.source_system
-    """
-
-
-def rules_without_findings() -> str:
-    return f"""
-        select r.rule_id, r.description, r.record_type, r.action
-        from {table('dq_rules')} r
-        where r.rule_id not in (
-            select rule_id from {table('int_dq_contract_failures')}
-            union
-            select rule_id from {table('int_dq_cashflow_failures')}
-        )
-        order by r.rule_id
-    """
 
 
 def quarantine() -> str:
@@ -111,17 +60,6 @@ def latest_release() -> str:
     """
 
 
-def release_history() -> str:
-    return f"""
-        select release_id, reporting_date, version, status, contracts_total,
-               contracts_quarantined, quarantine_share_pct, threshold_pct,
-               open_items, published_at
-        from {ops_table('releases')}
-        order by published_at
-    """
-
-
-# ----------------------------------------------------------------- review queue
 
 CORRECTABLE_RULES = {"C01", "C02", "C03", "C04", "C05", "C06", "C07", "C08", "C09", "C10", "C12"}
 
@@ -217,20 +155,6 @@ def agent_log() -> str:
     """
 
 
-def agent_evaluation() -> str:
-    return f"""
-        select *
-        from {table('mart_agent_evaluation')}
-        order by run_at desc, test_case, rule_id
-    """
-
-
-def agent_acceptance() -> str:
-    """Reviewer decisions on agent proposals (all live runs, also real data)."""
-    return f"""
-        select status, decision_type, count(*) as proposals
-        from {ops_table('dq_decisions')}
-        where proposed_by = 'DQ_AGENT'
-        group by 1, 2
-        order by 1, 2
-    """
+def count_open_proposals() -> str:
+    """Number of proposals waiting for approval (used to see whether the steward wrote one)."""
+    return f"select count(*) from {ops_table('dq_decisions')} where status = 'PROPOSED'"

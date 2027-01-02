@@ -71,9 +71,15 @@ Set `DBT_REPORTING_DATE` in `dbt/.env` to the new month, load the month's files 
 | 10 | Write and audit | `dbt build` |
 | 11 | Register a release | `dbt run-operation register_release` -> BLOCKED (quarantine share above 1 %), PRELIMINARY (items open) or FINAL (all decided) |
 | 12 | Review data quality | DQ steward in Snowsight: "Work through all open items." Then approve or reject the proposals in the app (exceptions are decided by a person) |
-| 13 | Apply the decisions | `dbt build --select source:ops.dq_decisions+` |
+| 13 | Apply the decisions | `dbt build --select source:ops.dq_decisions+ --exclude tag:published` |
 | 14 | Register again | `dbt run-operation register_release`; repeat 12-14 until **FINAL** |
 | 15 | Publish | `dbt build --select tag:published` - writes the month into `fct_contract` and `dim_customer` and (re)builds the semantic view on them; refused unless the reporting date is FINAL. First publish ever (or after a reset): add `--full-refresh` |
+
+**Selection and the published models:** a plain `dbt build` never builds the published models
+(default selector in `dbt/selectors.yml`). As soon as you add `--select` or `--exclude`, the default
+selector no longer applies, so add `--exclude tag:published` yourself, e.g.
+`dbt build --select source:ops.dq_decisions+ --exclude tag:published`. Otherwise the publish guard
+stops `fct_contract` with "Publish refused" (nothing is written, but the run reports an error).
 
 Document check (any time after step 10): ask `DOC_CHECK_AGENT` to "work through the open
 document-check cases". Portfolio questions: ask `PORTFOLIO_CHAT_AGENT` (final data only).
@@ -84,8 +90,12 @@ document-check cases". Portfolio questions: ask `PORTFOLIO_CHAT_AGENT` (final da
 uv run --env-file dbt/.env streamlit run app/streamlit_app.py
 ```
 
-Release status, key figures, triggered rules, quarantine, review queue (propose, approve, reject),
-agent log and agent evaluation. `R` refreshes.
+Sidebar with the release status, a status strip, and tabs that follow the workflow:
+1 · Problems (quarantine, contract detail), 2 · Decide (propose yourself, or ask the DQ steward agent), 3 · Approve (approve or reject), Log. `R` refreshes.
+
+**In Snowflake:** `snowflake/07_streamlit_app.sql` (warehouse runtime): upload the five files from
+`app/` (incl. `environment.yml`) to the stage `CAPSTONE_APP`, then `CREATE STREAMLIT`. The app reads
+the schema it is created in and `<schema>_OPS`.
 
 ## Checking results
 

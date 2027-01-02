@@ -1,6 +1,6 @@
 """One Snowflake connection for local runs and Streamlit in Snowflake.
 
-- Streamlit in Snowflake: st.connection("snowflake") uses the session of the signed-in user.
+- Streamlit in Snowflake: the app's active Snowpark session (owner's rights).
 - Local: direct connector login with the same key pair as dbt (values from dbt/.env).
   (st.connection would look for a connections.toml / secrets.toml locally, which we avoid.)
 """
@@ -44,7 +44,9 @@ def _local_connection():
 def run_query(sql: str) -> pd.DataFrame:
     """Run a query and return a DataFrame with lower-case column names."""
     if IN_SNOWFLAKE:
-        df = st.connection("snowflake").query(sql, ttl=0)
+        from snowflake.snowpark.context import get_active_session
+
+        df = get_active_session().sql(sql).to_pandas()
     else:
         cur = _local_connection().cursor()
         try:
@@ -70,3 +72,20 @@ def execute(sql: str, params: list | None = None) -> None:
         finally:
             cur.close()
     st.cache_data.clear()
+
+
+def call_value(sql: str, params: list | None = None):
+    """Run a statement with ? placeholders and return the first value (no cache)."""
+    params = params or []
+    if IN_SNOWFLAKE:
+        from snowflake.snowpark.context import get_active_session
+
+        rows = get_active_session().sql(sql, params=params).collect()
+        return rows[0][0] if rows else None
+    cur = _local_connection().cursor()
+    try:
+        cur.execute(sql, params)
+        row = cur.fetchone()
+        return row[0] if row else None
+    finally:
+        cur.close()

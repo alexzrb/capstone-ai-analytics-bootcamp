@@ -1,0 +1,8 @@
+# Packages for Streamlit in Snowflake (warehouse runtime, Snowflake Anaconda channel).
+# Snowpark is provided by Snowflake; Streamlit is pinned (the default can be old). Local runs use pyproject.toml instead.
+name: capstone_app
+channels:
+  - snowflake
+dependencies:
+  - streamlit=1.51.0   # newest version supported in the warehouse runtime (Nov 2025)
+  - pandas
