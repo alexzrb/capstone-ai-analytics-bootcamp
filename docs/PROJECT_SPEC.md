@@ -32,7 +32,7 @@ The project builds a pipeline that:
 | Data quality | generic + custom dbt tests, record-level quarantine, batch-level WAP gate | passing run shown; injected bad record quarantined; systemic defect blocks publish |
 | Agentic action | agent decides per deviation and writes tasks / correction proposals | rows in REVIEW_QUEUE / DQ_CORRECTIONS and AGENT_ACTION_LOG after a run |
 | Frontend | Streamlit app | shows pipeline results, last refresh / last publish time, agent action history |
-| Variety | contract PDFs extracted with Cortex and reconciled | extracted fields change agent decisions; fallback extraction table provided |
+| Variety | contract PDFs extracted with Cortex and reconciled | extracted fields change agent decisions |
 
 ---
 
@@ -65,7 +65,7 @@ The project builds a pipeline that:
 ## 4. Architecture
 
 ```
-Source files (Parquet, PDFs)
+Source files (semicolon CSV, PDFs)
    │  PUT + COPY INTO
    ▼
 Snowflake RAW ──► Cortex extraction (PDF fields + signals)
@@ -95,11 +95,10 @@ All data is synthetic. Existing test files are reused and reduced. Field names a
 
 | Source | Grain | Volume | Format |
 | --- | --- | --- | --- |
-| contracts | one row per contract | ~25k | Parquet |
-| cashflows | one row per contract × scheduled payment | >1M | Parquet |
+| contracts | one row per contract | ~25k | CSV (semicolon) |
+| cashflows | one row per contract × scheduled payment | >1M | CSV (semicolon) |
 | contract PDFs | one document per sampled contract | 50–100 | PDF (financing, leasing, old template) |
 | ground_truth | one row per injected defect | ~20% of PDFs + structural defects | CSV |
-| pdf_extractions_fallback | one row per PDF | = PDFs | CSV (used when Cortex is unavailable) |
 | demo_bad_records | a few rows | small | CSV / dbt seed, injected only during the demo |
 
 ### 5.2 Reduction rule
@@ -136,7 +135,7 @@ contract_number, customer_number, vehicle make and type, financed amount, monthl
 ## 6. Snowflake objects
 
 - Database `CAPSTONE`; schemas `RAW`, `AUDIT`, `PROD`, `OPS`
-- Stage for Parquet files and PDFs
+- Stages for the CSV files and the PDFs
 - `OPS` holds operational tables written by the agent and app: REVIEW_QUEUE, DQ_CORRECTIONS, AGENT_ACTION_LOG, DQ_RUN_RESULTS, PUBLISH_LOG
 - Native tables throughout; Iceberg (Snowflake-managed) optionally for 2–3 PROD output tables, if an external volume is available
 - Credentials only via environment variables / local profiles, never committed
@@ -264,42 +263,26 @@ Join AGENT_ACTION_LOG to ground_truth: overall accuracy, accuracy per defect typ
 
 ```
 capstone/
-├── README.md                  # summary, architecture, setup and run instructions
-├── PROJECT_SPEC.md            # this document
-├── CLAUDE.md                  # context and rules for Claude Code
-├── .env.example
-├── .gitignore                 # .env, profiles.yml, target/, logs/, __pycache__/
+├── CLAUDE.md, README.md, pyproject.toml, uv.lock
+├── .gitignore                 # .env, data/, generated seeds, target/, .vscode/ ...
 ├── docs/
-│   ├── proposal.pdf
-│   ├── decisions.md           # design decisions and reasons
-│   ├── defect_catalogue.md
-│   ├── demo_script.md
-│   └── backlog.md
-├── data/
-│   ├── contracts.parquet
-│   ├── cashflows.parquet
-│   ├── pdfs/
-│   ├── ground_truth.csv
-│   ├── pdf_extractions_fallback.csv
-│   ├── demo_bad_records/
-│   └── DATA_DICTIONARY.md
-├── generator/                 # reduction / anonymisation / PDF rendering script
-├── snowflake/                 # setup SQL: database, schemas, stages, OPS tables, semantic view
+│   ├── PROJECT_SPEC.md, proposal.pdf, decisions.md
+│   ├── data-flow-dq.html      # data flow of the quality loop
+│   └── features/              # one spec per feature (NN-name.md)
+├── data/                      # gitignored: source CSVs, PDFs, ground truth, test delivery
+├── generator/                 # defect delivery and contract PDFs (with ground truth)
+├── snowflake/                 # numbered scripts 00-07: reset, setup, loads, Cortex extraction,
+│   │                          # agent tools, Streamlit deployment
+│   └── agents/                # Cortex Agent definitions (DQ steward, document check, portfolio chat)
 ├── dbt/
-│   ├── models/{staging,intermediate,marts}/
-│   ├── tests/                 # custom singular tests
-│   ├── macros/                # publish (schema swap), release gate checks
-│   ├── seeds/
-│   └── dbt_project.yml
-├── agent/
-│   ├── tools.py
-│   ├── guardrails.py
-│   ├── skill_document_check.py
-│   ├── skill_dq_steward.py
-│   └── prompts/
-├── app/                       # Streamlit pages
-├── airflow/dags/
-└── scripts/                   # inject_bad_records, run_pipeline helpers
+│   ├── models/{staging,intermediate,marts,semantic}/
+│   ├── tests/                 # singular tests
+│   ├── macros/                # release register, publish guard, OPS tables, DQ helpers
+│   ├── seeds/                 # code lists, DQ rules
+│   └── dbt_project.yml, selectors.yml, packages.yml
+├── agent/                     # experimental Python DQ steward (baseline)
+├── app/                       # Streamlit: Data quality and Portfolio chat pages
+└── airflow/dags/              # orchestration (feature 08)
 ```
 
 ---
@@ -308,7 +291,7 @@ capstone/
 
 1. **Foundation:** repo, Snowflake setup, data reduction and anonymisation, load to RAW, count proof
 2. **Transform and test:** staging, intermediate, marts, generic and custom tests, quarantine
-3. **Documents:** PDF rendering with defects, Cortex extraction, fallback table, reconciliation model
+3. **Documents:** PDF rendering with defects, Cortex extraction, reconciliation model
 4. **WAP:** audit/prod schemas, release gate, publish macro, publish log
 5. **Agent skill 1:** tools, guardrails, decisions, REVIEW_QUEUE, log, evaluation vs ground truth
 6. **App:** pipeline status, DQ dashboard, review, agent log

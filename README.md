@@ -90,8 +90,10 @@ document-check cases". Portfolio questions: ask `PORTFOLIO_CHAT_AGENT` (final da
 uv run --env-file dbt/.env streamlit run app/streamlit_app.py
 ```
 
-Sidebar with the release status, a status strip, and tabs that follow the workflow:
-1 · Problems (quarantine, contract detail), 2 · Decide (propose yourself, or ask the DQ steward agent), 3 · Approve (approve or reject), Log. `R` refreshes.
+Two pages (menu in the sidebar):
+- **Data quality:** release status, a status strip, and tabs that follow the workflow:
+  1 · Problems (quarantine, contract detail), 2 · Decide (propose yourself, or ask the DQ steward agent), 3 · Approve (approve or reject), Log.
+- **Portfolio chat:** questions on the published (FINAL) data via the portfolio chat agent, with the generated SQL, the result table and a chart. `R` refreshes.
 
 **In Snowflake:** `snowflake/07_streamlit_app.sql` (warehouse runtime): upload the five files from
 `app/` (incl. `environment.yml`) to the stage `CAPSTONE_APP`, then `CREATE STREAMLIT`. The app reads

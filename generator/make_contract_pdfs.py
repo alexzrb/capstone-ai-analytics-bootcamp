@@ -7,7 +7,6 @@ document per contract and plants the defects of the defect catalogue
     data/pdfs/<contract_id>_<source_system>.pdf     one document per contract
     data/ground_truth/doc_check_ground_truth.csv    one row per PDF: defect, field, expected action
                                                     (also written to dbt/seeds/ for the dbt test)
-    data/ground_truth/pdf_extractions_fallback.csv  what a correct extraction returns, per PDF
 
 Three layouts: loan agreement (standard financing), lease agreement (leasing
 products) and an old template (older contracts, different labels and order).
@@ -454,26 +453,6 @@ def scanify(path, rng, strength="light", cut_page2=False, drop_page2=False):
 
 
 # ------------------------------------------------------------------- main
-def fallback_row(pdf_file, doc, defect):
-    """What a correct extraction reads from the document (empty where unreadable)."""
-    row = dict(pdf_file=pdf_file, contract_number=doc["contract_id"], customer_number=doc["customer_id"],
-               vehicle_make=BRAND_NAMES.get(doc["brand"], doc["brand"]),
-               vehicle_type=f"{SEGMENT_NAMES.get(doc['segment'], doc['segment'])}, {'new' if doc['new_used'] == 'N' else 'used'}",
-               financed_amount=f"{doc['financed_amount']:.2f}", monthly_installment=f"{doc['installment']:.2f}",
-               customer_rate=f"{doc['customer_rate']:.2f}",
-               balloon_rv=f"{doc['balloon_rv']:.2f}" if (doc["product"] != "STFIN" or doc["balloon_rv"]) else "",
-               extraction_quality="good")
-    if defect in ("clean_scan",):
-        row["extraction_quality"] = "scan"
-    if defect == "poor_scan":
-        row.update(financed_amount="", monthly_installment="", customer_rate="", balloon_rv="", extraction_quality="poor")
-    if defect == "field_cut_off":
-        row.update(financed_amount="", monthly_installment="", customer_rate="", balloon_rv="", extraction_quality="partial")
-    if defect == "page_missing":
-        row.update(financed_amount="", monthly_installment="", customer_rate="", balloon_rv="", extraction_quality="partial")
-    return row
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--contracts", default=Path(CONTRACTS_FILE), type=Path)
@@ -504,7 +483,7 @@ def main():
 
     used = {r[0]["contract_id"] for r in rows}
     donors = [c for c in cands if c["contract_id"] not in used]
-    truth, fallback = [], []
+    truth = []
     for t, defect, action, prio in rows:
         donor = rng.choice(donors) if defect == "wrong_document" else None
         doc, gt = apply_defect(t, defect, donor, rng)
@@ -518,18 +497,15 @@ def main():
                           template=template, product=t["product"], defect_type=defect, field=gt["field"],
                           system_value=gt["system_value"], pdf_value=gt["pdf_value"],
                           expected_action=action, expected_priority=prio, note=gt["note"]))
-        fallback.append(fallback_row(pdf_file, doc, defect))
 
-    truth.sort(key=lambda r: r["pdf_file"]); fallback.sort(key=lambda r: r["pdf_file"])
+    truth.sort(key=lambda r: r["pdf_file"])
     for path, data in ((gt_dir / "doc_check_ground_truth.csv", truth),
-                       (SEEDS / "doc_check_ground_truth.csv", truth),
-                       (gt_dir / "pdf_extractions_fallback.csv", fallback)):
+                       (SEEDS / "doc_check_ground_truth.csv", truth)):
         with path.open("w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, list(data[0]), delimiter=","); w.writeheader(); w.writerows(data)
 
     print(f"{len(rows)} PDFs -> {pdf_dir}")
     print(f"ground truth -> {gt_dir / 'doc_check_ground_truth.csv'}")
-    print(f"fallback extraction -> {gt_dir / 'pdf_extractions_fallback.csv'}")
     for defect, n in Counter(r["defect_type"] for r in truth).items():
         print(f"  {defect:<28} {n}")
     print(f"  templates: {dict(Counter(r['template'] for r in truth))}")

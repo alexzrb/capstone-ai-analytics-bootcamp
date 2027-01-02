@@ -29,12 +29,11 @@ Snowflake (native tables, Cortex extraction, Cortex Analyst, semantic views), db
 - Raw data is never modified; corrections are applied as dbt overlays.
 
 ## Layout
-- `data/` source files (Parquet, PDFs, ground truth, fallback extraction)
-- `generator/` one-off reduction, anonymisation and PDF rendering scripts
-- `snowflake/` setup and load SQL, Cortex extraction, agent tools (stored procedures), agent definitions (`snowflake/agents/`)
-- `dbt/` dbt project (staging, intermediate, marts, tests, macros, seeds)
+- `data/` source files (semicolon CSV, PDFs, ground truth, test delivery); gitignored
+- `generator/` defect delivery and contract PDFs with ground truth
+- `snowflake/` numbered scripts 00-07 (reset, setup, loads, Cortex extraction, agent tools, Streamlit deployment) and agent definitions (`snowflake/agents/`)
+- `dbt/` dbt project (staging, intermediate, marts, semantic, tests, macros, seeds)
 - `agent/` **experimental** Python DQ steward (baseline only; production is the Cortex Agent, feature 10)
-- `app/` Streamlit
+- `app/` Streamlit (pages Data quality and Portfolio chat)
 - `airflow/dags/` orchestration
-- `scripts/` helpers (inject demo bad records, run pipeline)
-- `docs/` spec, feature specs, decisions, demo script
+- `docs/` spec, feature specs, decisions, data-flow diagram

@@ -12,6 +12,10 @@
                delinquent_amount only for inactive ones (their delivered book value
                is not reliable). Amounts in contract currency, summed across
                currencies without conversion: known simplification.
+  Customer payments (feature 11): instalments from the cash flow file (full schedule,
+  summed per contract) + balloon / residual value from the contract file, against the
+  financed amount (sales price - down payment). Every contract here has a complete,
+  valid schedule: contracts with a quarantined cash flow are not in int_contracts_valid.
   Rating and score stay here: they belong to the contract (signing date), not to
   the customer.
   Codes only: their labels live in the code-list seeds (contract_statuses,
@@ -23,6 +27,7 @@
     materialized='incremental',
     incremental_strategy='delete+insert',
     unique_key='reporting_date',
+    on_schema_change='append_new_columns',
     tags=['published'],
     pre_hook="{{ assert_release_final() }}"
 ) }}
@@ -30,6 +35,17 @@
 with contracts as (
 
     select * from {{ ref('int_contracts_valid') }}
+
+),
+
+instalments as (
+
+    select
+        contract_id,
+        source_system,
+        sum(cash_flow_amount) as total_instalments
+    from {{ ref('int_cashflows_valid') }}
+    group by contract_id, source_system
 
 )
 
@@ -90,6 +106,16 @@ select
         when c.contract_status_code = '0'
             then coalesce(c.net_book_value, 0) + coalesce(c.delinquent_amount, 0)
         else coalesce(c.delinquent_amount, 0)
-    end                                                             as exposure
+    end                                                             as exposure,
+
+    -- customer payments (feature 11)
+    coalesce(i.total_instalments, 0)                                as total_instalments,
+    coalesce(i.total_instalments, 0) + coalesce(c.balloon_residual_value, 0)
+                                                                    as customer_payments,
+    coalesce(i.total_instalments, 0) + coalesce(c.balloon_residual_value, 0)
+        - (c.sales_price - coalesce(c.down_payment, 0))             as nominal_margin
 
 from contracts as c
+left join instalments as i
+    on c.contract_id = i.contract_id
+   and c.source_system = i.source_system

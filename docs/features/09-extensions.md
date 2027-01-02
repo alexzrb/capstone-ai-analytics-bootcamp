@@ -24,8 +24,8 @@ Build order (2026-12-28): first manual approve/reject in the app (exceptions, co
 - [ ] Every agent answer stored per item in OPS.AGENT_PROPOSALS (run id, mode, model, decision, value, confidence, guardrail result, decision id)
 - [ ] `--eval` mode: runs on the ground-truth cases whatever their decision status, writes AGENT_PROPOSALS and the log only, never DQ_DECISIONS
 - [ ] `mart_agent_evaluation` (view): run x case with proposal state (PROPOSED/BLOCKED/MISSING), decision match, correction value match, unwanted correction, human status
-- [ ] App "Agent evaluation": coverage, decision agreement, correction accuracy, unwanted corrections; expected x agent table; mismatches with reason; run comparison
-- [ ] Reviewer acceptance rate of live agent proposals (also on real data)
+- [ ] Agent evaluation in SQL (`mart_agent_evaluation`): coverage, decision agreement, correction accuracy, unwanted corrections; expected x agent; mismatches with reason; run comparison. (Was an app section; removed from the app 2027-01-01, feature 06.)
+- [ ] Reviewer acceptance rate of live agent proposals (also on real data), in SQL on OPS.DQ_DECISIONS
 - [ ] Business definitions of the checked and context fields in stg_contracts.yml, persisted to Snowflake column comments (persist_docs); agent reads them as context
 - [ ] Later: second test delivery with different, unambiguous typos against overfitting; more correction cases for a meaningful correction accuracy
 

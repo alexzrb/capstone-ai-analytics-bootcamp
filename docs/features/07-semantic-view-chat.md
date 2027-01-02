@@ -28,6 +28,7 @@ Relationships: contracts -> customers -> customer_groups; customers -> borrower_
 | active_customers | COUNT DISTINCT customer | active |
 | acquisition_volume | SUM(financed_amount), by acquisition month | active |
 | weighted_avg_customer_rate | SUM(rate x financed amount) / SUM(financed amount) | active |
+| total_nominal_margin, payment_multiple | customer payments vs financed amount (feature 11) | active |
 | hhi_customer_group_exposure | Herfindahl index of exposure over customer groups: SUM(group share^2) | all |
 | hhi_dealer_acquisition_volume | Herfindahl index of acquisition volume over dealers | active |
 
@@ -65,3 +66,4 @@ Dimensions: product group (code, label), product type (STFIN = financing, else l
 - 2027-01-01: Facts of another table are aggregated as semantic expressions (facts), not physical columns (`contracts.exposure_amount`).
 - 2027-01-01: Every chat answer starts with the release status of the reporting date (PRELIMINARY / FINAL / BLOCKED / no release), from the custom tool `get_release_status`, incl. open items, contracts held back and a stale-status warning when the data was rebuilt after the release.
 - 2027-01-01: `get_release_status` dropped: the marts only receive FINAL months (feature 04), so every figure is final. The view holds one snapshot per reporting month (key contract_key + reporting_date); without a named month the latest one is used.
+- 2027-01-02: The portfolio chat is also in the Streamlit app, as page Portfolio chat (see feature 06). It calls PORTFOLIO_CHAT_AGENT with `DATA_AGENT_RUN` and shows the generated SQL and its result under each answer.

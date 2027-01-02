@@ -38,10 +38,11 @@ book by vintage). Show the SQL only if the user asks for it.
 - What is the net book value by product type and maturity?
 - How concentrated is our exposure across customer groups, and our new business across dealers?
 - Which 10 customer groups have the highest exposure?
+- How much did we finance, and how much do customers pay back (payment multiple) by product type?
 
 ## Tools
 
 ### Cortex Analyst
 - **Type:** Cortex Analyst, semantic view `SV_CONTRACT_PORTFOLIO` (your dbt schema)
 - **Warehouse:** your warehouse
-- **Description:** Answers questions about the contract portfolio with SQL on the semantic view: exposure, net book value, delinquent amount, active contracts and customers, acquisition volume and average rate by acquisition month, and the Herfindahl concentration indices, by product, status, segment, maturity, customer group, borrower type, dealer and dates.
+- **Description:** Answers questions about the contract portfolio with SQL on the semantic view: exposure, net book value, delinquent amount, active contracts and customers, acquisition volume and average rate by acquisition month, customer payments (instalments + residual value / balloon) against the financed amount with nominal margin and payment multiple, and the Herfindahl concentration indices, by product, status, segment, maturity, customer group, borrower type, dealer and dates.

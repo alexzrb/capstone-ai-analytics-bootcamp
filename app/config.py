@@ -50,3 +50,8 @@ QUARANTINE_THRESHOLD_PCT = float(os.getenv("APP_QUARANTINE_THRESHOLD_PCT", "1.0"
 # Cortex Agent behind the "Ask the steward" chat (created from snowflake/agents/dq_steward_agent.md).
 DQ_AGENT = os.getenv("APP_DQ_AGENT", f"{DATABASE}.{SCHEMA}.DQ_STEWARD_AGENT" if DATABASE and SCHEMA
                      else "DQ_STEWARD_AGENT")
+
+# Cortex Agent behind the Portfolio chat page (snowflake/agents/portfolio_chat_agent.md).
+PORTFOLIO_AGENT = os.getenv("APP_PORTFOLIO_AGENT",
+                            f"{DATABASE}.{SCHEMA}.PORTFOLIO_CHAT_AGENT" if DATABASE and SCHEMA
+                            else "PORTFOLIO_CHAT_AGENT")

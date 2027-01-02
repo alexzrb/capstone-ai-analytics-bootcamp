@@ -53,7 +53,6 @@ name = "capstone"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
-    { name = "altair" },
     { name = "pillow" },
     { name = "pypdfium2" },
     { name = "reportlab" },
@@ -63,7 +62,6 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "altair", specifier = ">=6.4.0" },
     { name = "pillow", specifier = ">=13.0.0" },
     { name = "pypdfium2", specifier = ">=5.16.1" },
     { name = "reportlab", specifier = ">=5.2.0" },

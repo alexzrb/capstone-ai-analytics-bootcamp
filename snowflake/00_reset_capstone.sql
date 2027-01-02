@@ -6,7 +6,7 @@
 -- other objects in your schema (e.g. bootcamp homework) are left alone.
 --
 -- Kept (no data, commented out below): agents, agent tools (procedures), the
--- semantic view, dbt views, stages and the file format. Uncomment those sections
+-- semantic view, dbt views, the Streamlit app, stages and the file format. Uncomment those sections
 -- only for a full teardown.
 --
 -- Data is recreated by: 02/03 load scripts, dbt seed / dbt build, 04_extract_documents.sql.
@@ -50,7 +50,6 @@ DROP SCHEMA IF EXISTS IDENTIFIER($audit_schema) CASCADE;
 
 -- -----------------------------------------------------------------------------
 -- 4. Agent tools (stored procedures) - KEPT (no data). Full teardown only: uncomment.
---    get_release_status is a leftover of a dropped tool: safe to drop any time.
 -- -----------------------------------------------------------------------------
 -- DROP PROCEDURE IF EXISTS get_rule_context(VARCHAR);
 -- DROP PROCEDURE IF EXISTS get_contract_context(VARCHAR, VARCHAR);
@@ -60,7 +59,6 @@ DROP SCHEMA IF EXISTS IDENTIFIER($audit_schema) CASCADE;
 -- DROP PROCEDURE IF EXISTS get_case_detail(VARCHAR);
 -- DROP PROCEDURE IF EXISTS get_document_text(VARCHAR);
 -- DROP PROCEDURE IF EXISTS create_review_task(VARCHAR, VARCHAR, VARCHAR, FLOAT, VARCHAR, VARCHAR);
--- DROP PROCEDURE IF EXISTS get_release_status();
 
 
 -- -----------------------------------------------------------------------------
@@ -117,6 +115,10 @@ REMOVE @CAPSTONE_SOURCE_DOCS;
 ALTER STAGE CAPSTONE_SOURCE_DATA REFRESH;
 ALTER STAGE CAPSTONE_SOURCE_DOCS REFRESH;
 
+-- Full teardown only: Streamlit app and its stage (app code, no data; 07_streamlit_app.sql)
+-- DROP STREAMLIT IF EXISTS CAPSTONE_DQ_APP;
+-- DROP STAGE IF EXISTS CAPSTONE_APP;
+
 -- Full teardown only: stages and file format
 -- DROP STAGE IF EXISTS CAPSTONE_SOURCE_DATA;
 -- DROP STAGE IF EXISTS CAPSTONE_SOURCE_DOCS;
@@ -134,7 +136,7 @@ ALTER STAGE CAPSTONE_SOURCE_DOCS REFRESH;
 -- DROP TABLE IF EXISTS pdf_extraction_runs;
 
 
--- Check: no capstone tables left (views, procedures, agents, stages remain by design)
+-- Check: no capstone tables left (views, procedures, agents, the app, stages remain by design)
 SHOW OBJECTS IN SCHEMA IDENTIFIER($schema_name);
 
 -- Locally (not SQL): keep dbt/.env; delete dbt/target/; data/ is recreated by the generators.

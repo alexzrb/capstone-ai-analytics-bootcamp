@@ -31,6 +31,17 @@ models:
           contracts: delinquent_amount only (their delivered book value is not reliable).
           Missing values count as 0.
         data_tests: [not_null]
+      - name: total_instalments
+        description: Sum of all instalments of the full cash flow schedule (cash flow file).
+      - name: customer_payments
+        description: >
+          What the customer pays over the contract: total_instalments + balloon_residual_value.
+          Missing values count as 0.
+        data_tests: [not_null]
+      - name: nominal_margin
+        description: >
+          customer_payments - financed_amount (sales price - down payment). Nominal, before
+          funding costs and without discounting.
       - name: dealer_id
         description: Dealer of the contract; every contract is assumed to have one (test warns otherwise).
         data_tests:

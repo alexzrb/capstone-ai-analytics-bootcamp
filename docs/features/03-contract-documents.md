@@ -8,7 +8,6 @@ Contract PDFs with known defects are extracted with Cortex and reconciled agains
 - [x] Defects injected per the defect catalogue (PROJECT_SPEC 5.6); every injected defect has a ground-truth row with expected outcome (`data/ground_truth/doc_check_ground_truth.csv`)
 - [x] Some PDFs are scan-like (rotated, blurred, field cut off, page missing)
 - [x] Cortex extracts: contract number, customer number, vehicle make/type, financed amount, monthly installment, customer rate, balloon/RV (first run: every readable field correct; see decisions)
-- [ ] Fallback table `pdf_extractions_fallback.csv` produces the same columns when Cortex is unavailable (file generated; loading it is task 4)
 - [x] Extraction signals: required fields present and well-formed; PDF installment matches annuity recalculated from its own terms (`int_pdf_extraction_signals`)
 - [x] `int_contract_reconciliation`: per contract and field, system value, extracted value, absolute and relative deviation
 - [x] `mart_doc_check_candidates` contains only validated contracts with a PDF (columns per PROJECT_SPEC 7.2)
@@ -21,7 +20,7 @@ Render with reportlab; scan effect via pypdfium2 + Pillow (image-only PDF, rotat
 1. [x] PDF templates (3 layouts)
 2. [x] Rendering script with defect injection and ground truth
 3. [x] Scan-effect step (tested on synthetic sample data; first run on the real source pending)
-4. [x] Stage + Cortex extraction (`snowflake/04_extract_documents.sql`; fallback load not needed so far)
+4. [x] Stage + Cortex extraction (`snowflake/04_extract_documents.sql`)
 5. [x] Extraction-signal model
 6. [x] Reconciliation model and agent input mart
 7. [x] Check: every ground-truth case appears correctly in the mart or quarantine (`assert_doc_check_cases_detected`: 60 of 60)
@@ -39,3 +38,4 @@ Render with reportlab; scan effect via pypdfium2 + Pillow (image-only PDF, rotat
 - 2026-12-31: First extraction run (60 PDFs): all 50 readable documents correct on every key field (incl. both templates, light scans, wrong documents). Poor scans: Cortex guesses values instead of NOT_FOUND, but scores drop to 0.12-0.32 (clean 0.92-0.98). Page missing / cut off: missing values come back NOT_FOUND; on 3 documents Cortex derived the financed amount from page 1 (price - down payment).
 - 2026-12-31: Extraction signals: unreliable if a key field (contract number, financed amount, instalment, rate) is NOT_FOUND or scores below 0.8, or if the document has fewer pages than its template. Text length is not a signal (old template is shorter; poor scans have normal length).
 - 2026-12-31: Mart status per document: EXTRACTION_UNRELIABLE (checked first), DEVIATION, ROUNDING_ONLY, MATCH; first run 29 / 5 / 16 / 10 as planted. JSON null from Cortex must be cast (`:error::varchar is null`).
+- 2027-01-02: Fallback extraction `pdf_extractions_fallback.csv` dropped: it was generated but never loaded; Cortex extraction is the only path.

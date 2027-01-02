@@ -173,14 +173,7 @@ ORDER BY pages, characters;
 
 
 -- -----------------------------------------------------------------------------
--- 6. Quick check against the expected extraction (no AI call)
---    Load data/ground_truth/pdf_extractions_fallback.csv as a dbt seed first, or
---    skip this until the dbt models exist (feature 03, task 5).
+-- 6. Check the results after dbt build (no AI call):
+--      SELECT * FROM mart_doc_check_candidates;   -- per PDF: extracted vs system values, status
+--      SELECT * FROM mart_doc_check_evaluation;   -- per PDF: expected vs actual action (ground truth)
 -- -----------------------------------------------------------------------------
--- SELECT e.pdf_file, f.monthly_installment AS expected,
---        e.raw_result:response:monthly_installment::VARCHAR AS extracted
--- FROM pdf_extraction_raw e
--- JOIN pdf_extractions_fallback f ON f.pdf_file = e.pdf_file
--- WHERE e.run_id = $run_id
---   AND TRY_TO_DECIMAL(e.raw_result:response:monthly_installment::VARCHAR, 12, 2)
---       IS DISTINCT FROM TRY_TO_DECIMAL(f.monthly_installment, 12, 2);

@@ -46,7 +46,7 @@ Out (for now): semantic view and business questions (feature 07), exceptions, ru
 - [x] "Review item <item_key>" in Snowsight: the agent calls the tools, explains its evidence and writes one PROPOSED decision
 - [ ] Derivable cases from the ground truth come out as corrections with the expected value (restructuring flag, borrower type, new/used, status)
 - [ ] Proposals appear in the app review queue with proposed_by = DQ_AGENT; the agent log shows every tool call result
-- [ ] Evaluation: a run over the ground-truth items is visible in the app section "Agent evaluation"
+- [ ] Evaluation: a run over the ground-truth items is visible in `mart_agent_evaluation` (the app section was removed 2027-01-01, feature 06)
 
 ## Tasks
 1. [x] Check privileges (Snowsight: AI & ML → Agents → Create agent)

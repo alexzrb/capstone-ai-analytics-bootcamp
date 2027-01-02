@@ -158,3 +158,20 @@ def agent_log() -> str:
 def count_open_proposals() -> str:
     """Number of proposals waiting for approval (used to see whether the steward wrote one)."""
     return f"select count(*) from {ops_table('dq_decisions')} where status = 'PROPOSED'"
+
+
+# ----------------------------------------------------------------- portfolio chat
+
+def published_months() -> str:
+    """Reporting months in the marts (only FINAL months are published)."""
+    return f"""
+        select reporting_date, count(*) as contracts
+        from {table('fct_contract')}
+        group by 1
+        order by 1 desc
+    """
+
+
+def limited(sql: str, rows: int = 1000) -> str:
+    """Wrap a generated SELECT so the app never pulls more than `rows` rows."""
+    return f"select * from ({sql.strip().rstrip(';')}) limit {rows}"

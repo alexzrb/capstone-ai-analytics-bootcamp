@@ -230,14 +230,14 @@
       <div class="num">9</div>
       <div class="card">
         <h2>First appearance in the app</h2>
-        <div class="where">Streamlit · <code>app/queries.py</code> → <code>app/streamlit_app.py</code></div>
+        <div class="where">Streamlit · <code>app/queries.py</code> → <code>app/dq_review.py</code> (page Data quality)</div>
         <p>The app reads the dbt models and the OPS tables directly (nothing is copied):</p>
         <ul>
-          <li><b>Release badge and key figures</b>: latest release, records held back, share vs threshold</li>
-          <li><b>Triggered rules</b>: findings per rule and source system, from the failure models</li>
-          <li><b>Quarantine</b> and <b>contract detail</b>: every held-back record with the failed value</li>
-          <li><b>Review queue</b>: every item without a decision shows here as <b>NEW</b>. This is the first time
-            a person sees it and can propose a correction, exception or ticket.</li>
+          <li><b>Release badge and status strip</b>: latest release, contracts held back, share vs threshold, open items</li>
+          <li><b>1 · Problems</b>: quarantine and contract detail, every held-back record with the failed value</li>
+          <li><b>2 · Decide</b>: every item without a decision shows here as <b>OPEN</b>. This is the first time
+            a person sees it and can propose a correction, exception or ticket, or ask the DQ steward agent.</li>
+          <li><b>3 · Approve</b> and <b>Log</b>: proposals to approve or reject, recent decisions, agent log</li>
         </ul>
         <div class="objects"><code>int_dq_quarantine</code><code>int_dq_*_failures</code><code>OPS.RELEASES</code><code>OPS.DQ_DECISIONS</code></div>
       </div>
@@ -273,7 +273,7 @@
     <div class="arrow">&rarr;</div><div class="side r"><span class="chip c-macro">int_contracts_corrected</span><span class="chip c-macro">int_dq_exceptions</span><span class="chip c-macro">register_release</span><span class="chip c-app">App: review queue</span></div>
     <div class="side l"><span class="chip c-macro">register_release</span></div><div class="arrow">&rarr;</div>
     <div class="tbl"><div class="name">RELEASES</div><div class="what">One row per release version of a reporting date: share quarantined, open items, status BLOCKED / PRELIMINARY / FINAL.</div></div>
-    <div class="arrow">&rarr;</div><div class="side r"><span class="chip c-app">App: release badge, trend</span><span class="chip c-macro">register_release (next version, FINAL lock)</span></div>
+    <div class="arrow">&rarr;</div><div class="side r"><span class="chip c-app">App: release badge</span><span class="chip c-macro">register_release (next version, FINAL lock)</span></div>
     <div class="side l"><span class="chip c-macro">register_release</span></div><div class="arrow">&rarr;</div>
     <div class="tbl"><div class="name">RELEASE_DQ_SNAPSHOT</div><div class="what">Findings per rule and source system, frozen at each release: the audit trail of what was known when.</div></div>
     <div class="arrow">&rarr;</div><div class="side r"><span class="chip c-none">audit trail (not read yet)</span></div>
@@ -282,10 +282,10 @@
     <div class="arrow">&rarr;</div><div class="side r"><span class="chip c-app">App: agent log</span></div>
     <div class="side l"><span class="chip c-agent">propose_decision</span><span class="chip c-app">Python steward (experimental)</span></div><div class="arrow">&rarr;</div>
     <div class="tbl"><div class="name">AGENT_PROPOSALS</div><div class="what">One row per agent answer per item and run: the basis of the DQ agent evaluation.</div></div>
-    <div class="arrow">&rarr;</div><div class="side r"><span class="chip c-macro">mart_agent_evaluation</span><span class="chip c-app">App: agent evaluation</span></div>
+    <div class="arrow">&rarr;</div><div class="side r"><span class="chip c-macro">mart_agent_evaluation</span><span class="chip c-none">SQL only</span></div>
     <div class="side l"><span class="chip c-agent">DOC_CHECK_AGENT · create_review_task</span></div><div class="arrow">&rarr;</div>
     <div class="tbl"><div class="name">REVIEW_QUEUE</div><div class="what">Document-check decisions: root cause, action, team, priority, status (OPEN / CLOSED) and evidence.</div></div>
-    <div class="arrow">&rarr;</div><div class="side r"><span class="chip c-macro">mart_doc_check_evaluation</span><span class="chip c-none">App (planned)</span></div>
+    <div class="arrow">&rarr;</div><div class="side r"><span class="chip c-macro">mart_doc_check_evaluation</span><span class="chip c-none">SQL only</span></div>
   </div>
   <p class="note">Colours:
     <span class="chip c-app">Streamlit app / Python</span>
@@ -296,9 +296,9 @@
   <p class="section-lead">The app reads models and OPS tables directly (<code>app/queries.py</code>) and writes to one
     table only, <code>OPS.DQ_DECISIONS</code>, in two steps, so nothing takes effect without an approval.</p>
   <div class="cards3">
-    <div class="mini"><h4>Read</h4>Key figures, triggered rules, quarantine, contract detail, review queue, release
-      badge and trend, agent log, agent evaluation. Cached for 60 seconds; <code>R</code> refreshes.</div>
-    <div class="mini"><h4>Propose</h4>Pick an item, choose CORRECTION, EXCEPTION or TICKET, give a reason.
+    <div class="mini"><h4>Read</h4>Release badge, status strip, quarantine, contract detail, open items, proposals,
+      recent decisions, agent log. Cached for 60 seconds; <code>R</code> refreshes.</div>
+    <div class="mini"><h4>Propose</h4>Pick an item, choose CORRECTION, EXCEPTION or TICKET, give a reason. Or ask the DQ steward in the chat next to it: the agent writes the same PROPOSED row through <code>propose_decision</code>.
       <pre>INSERT INTO OPS.DQ_DECISIONS
   … status = 'PROPOSED',
     proposed_by = current_user()</pre></div>

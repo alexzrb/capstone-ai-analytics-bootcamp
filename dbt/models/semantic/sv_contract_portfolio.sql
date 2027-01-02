@@ -139,8 +139,17 @@ METRICS (
         WITH SYNONYMS ('number of customers', 'customer count')
         COMMENT = 'Number of customers with at least one active contract',
     contracts.acquisition_volume AS SUM(contracts.active_financed_amount)
-        WITH SYNONYMS ('new business volume', 'new business', 'volume acquired')
-        COMMENT = 'Financed amount of active contracts; use with acquisition_month for new business per month',
+        WITH SYNONYMS ('new business volume', 'new business', 'volume acquired', 'financed amount', 'investment')
+        COMMENT = 'Financed amount (sales price - down payment) of active contracts; the investment of the captive. Use with acquisition_month for new business per month',
+    contracts.total_nominal_margin AS
+        SUM(CASE WHEN contracts.contract_status_code = '0' THEN contracts.nominal_margin END)
+        WITH SYNONYMS ('margin', 'interest income', 'profit', 'earnings')
+        COMMENT = 'Customer payments minus financed amount of active contracts; nominal, before funding costs and without discounting',
+    contracts.payment_multiple AS
+        SUM(CASE WHEN contracts.contract_status_code = '0' THEN contracts.customer_payments END)
+        / NULLIF(SUM(contracts.active_financed_amount), 0)
+        WITH SYNONYMS ('payment ratio', 'payback multiple', 'payments to investment')
+        COMMENT = 'Customer payments divided by financed amount of active contracts, e.g. 1.12 means customers pay back 112 percent of the investment',
     contracts.weighted_avg_customer_rate AS
         SUM(CASE WHEN contracts.contract_status_code = '0' THEN contracts.customer_rate * contracts.financed_amount END)
         / NULLIF(SUM(contracts.active_financed_amount), 0)
@@ -160,4 +169,4 @@ METRICS (
 
 COMMENT = 'Contract portfolio of the capstone: exposure, book value, delinquencies, new business and concentration'
 
-AI_SQL_GENERATION 'All figures are final: only reporting months with a FINAL release are published. The data holds one snapshot per reporting month (reporting_date). Unless the question asks for a trend or names a month, filter to the latest reporting_date, because amounts and counts must not be summed across months. Active contracts are those with contract_status_code 0. Net book value counts active contracts only; delinquent amount and exposure count all contracts. Exposure is net book value plus overdue amount for active contracts and the overdue amount only for inactive contracts. Amounts are in contract currency and summed without currency conversion; mention this when amounts are summed. Each reporting month is a portfolio snapshot: acquisitions of older months are understated because ended, paid-off contracts are not delivered, so describe acquisition figures as the current book by vintage. For concentration use the Herfindahl metrics; a value near 0 means the portfolio is spread, near 1 that it is concentrated.'
+AI_SQL_GENERATION 'All figures are final: only reporting months with a FINAL release are published. The data holds one snapshot per reporting month (reporting_date). Unless the question asks for a trend or names a month, filter to the latest reporting_date, because amounts and counts must not be summed across months. Active contracts are those with contract_status_code 0. Net book value counts active contracts only; delinquent amount and exposure count all contracts. Exposure is net book value plus overdue amount for active contracts and the overdue amount only for inactive contracts. Amounts are in contract currency and summed without currency conversion; mention this when amounts are summed. Each reporting month is a portfolio snapshot: acquisitions of older months are understated because ended, paid-off contracts are not delivered, so describe acquisition figures as the current book by vintage. Customer payments are the instalments of the full schedule plus the residual value / balloon; the investment is the financed amount (sales price minus down payment, metric acquisition_volume); nominal margin is customer payments minus financed amount and payment multiple is customer payments divided by financed amount. These count active contracts only, are nominal (no funding costs, no discounting) and are not currency-converted. For concentration use the Herfindahl metrics; a value near 0 means the portfolio is spread, near 1 that it is concentrated.'
