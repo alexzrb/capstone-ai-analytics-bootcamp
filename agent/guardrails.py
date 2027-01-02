@@ -5,7 +5,6 @@ propose_decision procedure (snowflake/05_agent_tools.sql); keep both in step.
 """
 import re
 
-CORRECTABLE_RULES = {"C01", "C02", "C03", "C04", "C05", "C06", "C07", "C08", "C09", "C10", "C12"}
 DATE_COLUMNS = {"start_date", "end_date"}
 ALLOWED_DECISIONS = {"CORRECTION", "TICKET"}  # the agent never proposes exceptions
 
@@ -19,8 +18,6 @@ def check(proposal: dict, pattern: dict) -> tuple[bool, str]:
         return False, "reason is empty"
 
     if decision == "CORRECTION":
-        if pattern["rule_id"] not in CORRECTABLE_RULES:
-            return False, f"rule {pattern['rule_id']} cannot be corrected"
         if not pattern["keys_complete"]:
             return False, "correction needs a complete contract key for every item"
         new_value = str(proposal.get("new_value") or "").strip()

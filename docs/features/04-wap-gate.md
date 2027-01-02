@@ -30,7 +30,7 @@ Only audited data reaches the reporting layer. Data is written and audited on th
 3. [x] Guard macro `assert_release_final` as pre-hook of the published models
 4. [x] `fct_contract` incremental per month, `dim_customer` upsert, tests per month
 5. [x] Semantic view key and instructions; drop `get_release_status`
-6. [ ] First publish with `--full-refresh` after the next FINAL
+6. [x] ~~First publish with `--full-refresh` after the next FINAL~~ not needed (see decisions, 2027-01-02)
 
 ## Decisions
 - 2027-01-01: Publish = writing the published marts, triggered by a FINAL release (replaces the earlier AUDIT/PROD schema-swap plan: simpler, same WAP principle, no copies).
@@ -38,3 +38,4 @@ Only audited data reaches the reporting layer. Data is written and audited on th
 - 2027-01-01: Quarantine threshold 1 % (was 2 %). Releases keep the threshold they were registered with.
 - 2027-01-01: Corrections after FINAL are an exception: reopen by SQL (status REOPENED, kept as audit trail), then the normal cycle.
 - 2027-01-01: Row-count and duplicate-load checks not built (not needed for the capstone).
+- 2027-01-02: No `--full-refresh` for publishing. It was needed only once, to turn the existing `fct_contract` / `dim_customer` tables into incremental models. A first publish (or one after a reset) creates the tables; new columns are added by `on_schema_change='append_new_columns'`. A full refresh would rebuild `fct_contract` from the current month only and delete the published history.

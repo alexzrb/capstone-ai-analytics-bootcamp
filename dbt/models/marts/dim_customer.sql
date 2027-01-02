@@ -6,10 +6,9 @@
   Descriptive only (no sums, no rating): customer group, borrower type, country.
   Borrower type label: seed borrower_types, used as a dimension in the semantic view.
 
-  Borrower type and country are delivered per contract. They are the same for all
-  contracts of a customer (checked); if not, the most frequent value wins, then the
-  one of the latest contract. assert_customer_single_borrower_type warns when a
-  customer has more than one borrower type.
+  Borrower type and country are delivered per contract. They should be the same for
+  all contracts of a customer; if not, the most frequent value wins, then the one of
+  the latest contract (not checked: no rule for it, decided 2027-01-02).
 -#}
 
 {{ config(

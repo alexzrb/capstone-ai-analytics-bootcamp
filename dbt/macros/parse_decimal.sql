@@ -8,8 +8,8 @@
     Valid:   1234   1234,56   -12,5   0
     Invalid: 1.234,56   1234.56   1,234.56   12,   abc
 
-  Values that do not match return NULL. They are reported by the
-  raw format tests (tests/assert_raw_*_format.sql) and by not_null tests.
+  Values that do not match return NULL. For cash-flow amounts they are caught
+  by rule F02 (date or amount empty or could not be parsed) and quarantined.
 -#}
 {% macro parse_decimal(column_name, scale=2) %}
     case

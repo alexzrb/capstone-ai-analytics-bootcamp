@@ -3,7 +3,7 @@
 ## Goal
 The data-quality steward runs inside Snowflake as a Cortex Agent. For an open review item it collects its own context with tools (rule, allowed values, business definition of the field, the contract's other fields), decides whether the right value can be derived, and proposes a CORRECTION or a TICKET. A person still approves or rejects every proposal in the app.
 
-Replaces the Python orchestration of `agent/dq_steward.py` (feature 09a). The Python agent stays as the working baseline until this one passes its acceptance criteria.
+Replaced the Python orchestration of the former `agent/dq_steward.py` (feature 09a; archived 2027-01-02, git tag `archive/python-dq-steward`).
 
 ## Scope
 In: contract rules C01–C12, C15 and cash-flow rules F01, F02 on open review items; proposals; logging; evaluation against the ground truth.
@@ -33,10 +33,9 @@ Out (for now): semantic view and business questions (feature 07), exceptions, ru
 ## Guardrails (in code, inside `propose_decision`)
 - Decision types CORRECTION and TICKET only; never EXCEPTION, never APPROVED
 - Reason mandatory
-- CORRECTION only for correctable rules (C01–C10, C12), only with complete keys; a code must be in the seed, a date must be YYYY-MM-DD
+- CORRECTION only with complete keys; a code must be in the seed, a date must be YYYY-MM-DD (no list of correctable rules: a person rejects an unsuitable correction)
 - Item must exist in quarantine and have no open proposal or valid decision (no duplicates)
 - Every call logged in OPS.AGENT_ACTION_LOG and OPS.AGENT_PROPOSALS, accepted or rejected
-- Same checks as `agent/guardrails.py`, one implementation shared by both agents if possible
 
 ## Acceptance criteria
 - [x] Role can create agents and procedures in the schema (checked in Snowsight)
@@ -56,7 +55,7 @@ Out (for now): semantic view and business questions (feature 07), exceptions, ru
 5. [x] `propose_decision` with guardrails and logging
 6. [x] Agent definition file and agent in Snowsight
 7. [ ] Test on single items, then on all open items
-8. [ ] Evaluation run; compare with the Python agent
+8. [ ] Evaluation run (`mart_agent_evaluation`)
 
 ## Open points
 - Country code: `BorrowerCountry` is `33`, not ISO2; until mapped, currency cases stay tickets.
@@ -69,3 +68,6 @@ Out (for now): semantic view and business questions (feature 07), exceptions, ru
 - 2026-12-30: Business definitions come from the dbt column descriptions (persisted as column comments), not from a separate file.
 - 2026-12-31: The agent is started by hand in Snowsight for now (step between dbt build and review in the app); automation follows with Airflow.
 - 2026-12-31: The Cortex Agent is the production DQ steward. The Python steward (`agent/`) stays as an experimental baseline, marked in `agent/README.md`, its docstrings and its console output.
+- 2027-01-02: The related fields per rule (the columns a value can be derived from) moved from a list in the code of `get_rule_context` to the seed `dq_rules` (column `related_columns`, separated by |). Rules are data only: a new or changed rule needs `dbt build`, no new run of `05_agent_tools.sql`.
+- 2027-01-02: The list of correctable rules is dropped (app, `propose_decision`, `agent/guardrails.py`). A correction can be proposed for any rule when the contract key is complete; a person rejects an unsuitable one. Note: the overlay in `int_contracts_corrected` only applies corrections to the coded columns and the two mandatory dates; an approved correction on another column has no effect and the item shows "APPROVED · still failing".
+- 2027-01-02: The experimental Python steward (`agent/`) is removed; its last state is kept under the git tag `archive/python-dq-steward`. The Cortex Agent is the only DQ steward; its guardrails live only in `propose_decision`. The Python-only eval mode (rerun over the ground-truth cases) goes with it; `mart_agent_evaluation` reads the LIVE proposals written by `propose_decision`.

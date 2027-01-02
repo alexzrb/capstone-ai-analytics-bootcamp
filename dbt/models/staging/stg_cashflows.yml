@@ -14,38 +14,16 @@ models:
       - name: contract_id
         description: |
           Contract number of the cash flow's contract. With source_system it must match a contract (rule F01: cash flows without a contract). Orphaned cash flows are a ticket.
-        data_tests:
-          - not_null:
-              config:
-                severity: warn
-          - relationships:
-              arguments:
-                to: source('raw', 'capstone_raw_contracts')
-                field: '"CMSContractNumber"'
-              config:
-                severity: warn
       - name: source_system
         description: |
           Source system of the cash flow's contract; part of the key to the contract (rule F01).
-        data_tests:
-          - not_null:
-              config:
-                severity: warn
       - name: cash_flow_date
         description: |
           Scheduled payment date (source CashFlowDate, delivered as DD.MM.YYYY). NULL means the raw date could not be parsed (rule F02). A missing date is a ticket.
-        data_tests:
-          - not_null:
-              config:
-                severity: warn
       - name: cash_flow_amount
         description: |
           Scheduled payment amount in contract currency (source CashFlowAmount). Delivered with a decimal comma and no thousands separator, e.g. 1234,56; negative amounts allowed.
           NULL means the raw amount could not be parsed (rule F02). A thousands separator (1.234,56) is a format error from the source; cash-flow corrections are not supported yet, so it is a ticket.
-        data_tests:
-          - not_null:
-              config:
-                severity: warn
       - name: cash_flow_date_raw
         description: Cash-flow date as delivered (source CashFlowDate), kept for data-quality findings.
       - name: cash_flow_amount_raw

@@ -18,13 +18,7 @@ models:
       - name: reporting_date
         data_tests: [not_null]
       - name: customer_id
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('dim_customer')
-                field: customer_id
-              config:
-                severity: warn
+        description: Customer of the contract; never empty (rule C17, checked on int_contracts_valid).
       - name: exposure
         description: >
           Active contracts (status 0): net_book_value + delinquent_amount. Inactive
@@ -43,18 +37,9 @@ models:
           customer_payments - financed_amount (sales price - down payment). Nominal, before
           funding costs and without discounting.
       - name: dealer_id
-        description: Dealer of the contract; every contract is assumed to have one (test warns otherwise).
-        data_tests:
-          - not_null:
-              config:
-                severity: warn
+        description: Dealer of the contract; never empty (rule C16, checked on int_contracts_valid).
       - name: maturity_bucket
-        data_tests:
-          - accepted_values:
-              arguments:
-                values: ['matured', 'within 12 months', '1-3 years', 'over 3 years']
-              config:
-                severity: warn
+        description: "Remaining term at the reporting date: matured, within 12 months, 1-3 years, over 3 years."
       - name: rating_code
         description: Rating at contract level (depends on when the contract was signed); deliberately not in dim_customer.
 

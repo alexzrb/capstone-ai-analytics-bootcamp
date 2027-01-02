@@ -25,8 +25,10 @@ USE SCHEMA    IDENTIFIER($schema_name);
 -- Everything the agent needs to understand a rule:
 --   rule      : description, check type, the column it checks, reference seed
 --   allowed   : allowed values with their names (allowed_values rules only)
---   fields    : business definition of each related column (dbt column
---               descriptions, persisted as Snowflake column comments)
+--   fields    : business definition of the checked column and of its related
+--               columns (dbt column descriptions, persisted as Snowflake comments)
+-- Rules and their related columns are data (seed dq_rules, column related_columns):
+-- a new or changed rule needs only dbt build, not a new run of this script.
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE PROCEDURE get_rule_context(rule_id VARCHAR)
 RETURNS VARIANT
@@ -39,31 +41,14 @@ AS
 $$
 import re
 
-# Columns whose definitions matter for a rule, beyond the checked column itself:
-# the fields a value can be derived from (business definitions in stg_contracts.yml).
-RELATED = {
-    "C01": ["end_date", "delinquent_amount", "delinquent_days"],          # status from end date + overdue
-    "C02": ["balloon_residual_value", "rv_guarantee_flag"],               # leasing vs standard financing
-    "C03": ["borrower_country_code"],                                     # currency of the borrower country
-    "C04": ["number_of_restructurings"],                                  # flag from number of restructurings
-    "C05": ["delinquent_days"],
-    "C06": ["financial_product_group_code", "balloon_residual_value"],    # N for standard financing
-    "C07": ["rating_code", "score", "risk_scorecard", "customer_group_id"],  # borrower type from risk fields
-    "C10": ["list_price"],                                                # used vehicles have no list price
-    "C11": ["contract_id", "source_system"],
-    "C12": ["start_date", "end_date", "acquisition_date"],
-    "C15": ["contract_id", "source_system"],
-    "F01": ["contract_id", "source_system"],
-    "F02": ["cash_flow_date", "cash_flow_amount"],
-}
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
 def run(session, rule_id):
     rule_id = (rule_id or "").strip().upper()
     rows = session.sql(
-        "select rule_id, record_type, column_name, check_type, reference_seed, action, description "
-        "from dq_rules where upper(rule_id) = ?", params=[rule_id]).collect()
+        "select rule_id, record_type, column_name, check_type, reference_seed, action, description, "
+        "related_columns from dq_rules where upper(rule_id) = ?", params=[rule_id]).collect()
     if not rows:
         return {"error": f"Unknown rule {rule_id}. Known rules are in table dq_rules."}
     rule = {k.lower(): v for k, v in rows[0].as_dict().items()}
@@ -80,7 +65,9 @@ def run(session, rule_id):
 
     # business definitions from the column comments of the staging models
     model = "STG_CASHFLOWS" if rule.get("record_type") == "cashflow" else "STG_CONTRACTS"
-    columns = [col] + [c for c in RELATED.get(rule_id, []) if c != col]
+    # related fields: the columns a value can be derived from (seed dq_rules.related_columns)
+    related = [c.strip() for c in (rule.pop("related_columns", None) or "").split("|") if c.strip()]
+    columns = [col] + [c for c in related if c != col]
     placeholders = ", ".join("?" for _ in columns)
     defs = session.sql(
         "select lower(column_name) as column_name, comment from information_schema.columns "
@@ -183,7 +170,7 @@ $$;
 -- Review items (contract x rule) that are waiting for a decision: no decision
 -- yet, rejected, or an approved correction that still fails. Items with an open
 -- proposal are left out, so the agent never proposes twice.
--- Same logic as the app's review queue and agent/dq_steward.py.
+-- Same logic as the app's review queue.
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE PROCEDURE get_open_items(max_items NUMBER DEFAULT 20, rule_filter VARCHAR DEFAULT '')
 RETURNS VARIANT
@@ -279,7 +266,6 @@ $$;
 -- one PROPOSED decision per item into OPS.DQ_DECISIONS (the app's review queue).
 -- Either way the call is logged in OPS.AGENT_ACTION_LOG and OPS.AGENT_PROPOSALS.
 -- It never approves and never proposes an exception.
--- Same rules as agent/guardrails.py.
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE PROCEDURE propose_decision(
     item_key      VARCHAR,
@@ -302,10 +288,9 @@ import re
 import uuid
 from datetime import date
 
-AGENT = "DQ_AGENT"                 # proposed_by in DQ_DECISIONS (same as the Python agent)
+AGENT = "DQ_AGENT"                 # proposed_by in DQ_DECISIONS
 AGENT_NAME = "DQ_STEWARD_AGENT"    # which agent, in the logs
 MODEL = "cortex-agent"
-CORRECTABLE_RULES = {"C01", "C02", "C03", "C04", "C05", "C06", "C07", "C08", "C09", "C10", "C12"}
 DATE_COLUMNS = {"start_date", "end_date"}
 ALLOWED_DECISIONS = {"CORRECTION", "TICKET"}
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -364,8 +349,6 @@ def _check(session, ops, item, decision, new_value, reason, confidence):
     if not ok:
         return False, why
     if decision == "CORRECTION":
-        if item["rule_id"] not in CORRECTABLE_RULES:
-            return False, f"rule {item['rule_id']} cannot be corrected: propose a TICKET"
         if not (item["contract_id"] and item["source_system"]):
             return False, "a correction needs a complete contract key: propose a TICKET"
         if not new_value:

@@ -280,7 +280,6 @@ capstone/
 │   ├── macros/                # release register, publish guard, OPS tables, DQ helpers
 │   ├── seeds/                 # code lists, DQ rules
 │   └── dbt_project.yml, selectors.yml, packages.yml
-├── agent/                     # experimental Python DQ steward (baseline)
 ├── app/                       # Streamlit: Data quality and Portfolio chat pages
 └── airflow/dags/              # orchestration (feature 08)
 ```

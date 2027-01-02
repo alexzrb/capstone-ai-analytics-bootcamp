@@ -28,13 +28,16 @@ models:
           Customer number (source CustomerNumber).
           A customer belongs to exactly one customer group (customer_group_id), never to more than one.
           Context for the agent: several contracts of the same customer or customer group point to a fleet customer.
+          Mandatory. Rule C17 (customer number empty). A missing customer number cannot be derived from other fields: always a ticket to the source system.
       - name: customer_group_id
         description: |
           Customer group number (source CustomerGroupNumber).
           If the customer belongs to no group, the group is filled with the customer number itself (customer_group_id = customer_id).
           One customer can never belong to more than one customer group.
       - name: dealer_id
-        description: Dealer identifier (source Dealer).
+        description: |
+          Dealer identifier (source Dealer): the dealer that brought in the contract.
+          Mandatory. Rule C16 (dealer number empty). A missing dealer cannot be derived from other fields: always a ticket to the source system.
 
       # contract attributes
       - name: contract_status_code
@@ -44,14 +47,6 @@ models:
           1 = Inactive: the contract has ended; usually its end date is before the reporting date.
           Inactive contracts are only in the delivery when they still have unpaid amounts, so an inactive contract should have delinquent_amount > 0.
           Rule C01. An unknown value is corrected from the evidence: end date after the reporting date -> 0; end date on or before the reporting date with delinquent_amount > 0 -> 1. If the evidence is missing or contradictory (ended, nothing overdue): ticket.
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('contract_statuses')
-                field: contract_status_code
-              config:
-                severity: warn
-                alias: chk_stg_contracts_contract_status_code
       - name: financial_product_group_code
         description: |
           Type of financial product (source FinancialProductGroup).
@@ -63,14 +58,6 @@ models:
           Only the leasing products have a balloon / residual value: for STFIN balloon_residual_value is 0 or empty and rv_guarantee_flag = N.
           No field tells operating from finance lease, or with from without option.
           Rule C02. balloon_residual_value = 0 points to STFIN; > 0 to one of the four leasing products, which cannot be told apart. A written-out value such as LEASE is therefore a ticket.
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('financial_product_groups')
-                field: financial_product_group_code
-              config:
-                severity: warn
-                alias: chk_stg_contracts_financial_product_group_code
       - name: securitisation_code
         description: Securitisation (ABS) assignment code (source ABSCode).
       - name: campaign_code
@@ -81,14 +68,6 @@ models:
           Every contract must be in the currency of the borrower's country (borrower_country_code, ISO 3166 alpha-2), e.g. DE -> EUR, GB -> GBP, US -> USD.
           Rule C03. A value that is not the country's currency (typo such as EURO, or another currency such as CHF for a German borrower) is corrected to the country's currency.
           If the country's currency itself is not in the allowed list (e.g. CHF for a Swiss borrower) or the country is missing: ticket, to check adding the currency to the seed.
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('currencies')
-                field: currency_code
-              config:
-                severity: warn
-                alias: chk_stg_contracts_currency_code
 
       # dates
       - name: start_date
@@ -173,27 +152,11 @@ models:
           A restructuring changes the original terms (e.g. lower instalments, longer term) because the customer has payment difficulties.
           Consistent with number_of_restructurings: Y means a number > 0, N means 0.
           Rule C04. An unknown flag is derived from number_of_restructurings: > 0 -> Y, 0 -> N.
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('restructuring_flags')
-                field: restructuring_flag
-              config:
-                severity: warn
-                alias: chk_stg_contracts_restructuring_flag
       - name: triggering_event_flag
         description: |
           Credit-risk triggering event (source TriggeringEventFlag). Allowed codes: 0, 1, 2, 3, 5, 6.
           0 = no event. 1, 2, 3, 5, 6 = events that lead to a default status of the contract.
           Rule C05. An unknown code cannot be derived (it is unclear whether a default event happened): ticket.
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('triggering_event_types')
-                field: triggering_event_flag
-              config:
-                severity: warn
-                alias: chk_stg_contracts_triggering_event_flag
       - name: rv_guarantee_flag
         description: |
           Residual value guarantee (source RVGuaranteeFlag): who carries the risk that the vehicle is worth less than the residual value at contract end.
@@ -203,14 +166,6 @@ models:
           U = Unguaranteed: the lessor carries the residual value risk.
           Leasing contracts are usually guaranteed (B or T), but not always (U).
           Rule C06. An unknown code can be derived to N only when the contract is standard financing (no residual value); for leasing contracts the guarantee type cannot be derived: ticket.
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('rv_guarantee_types')
-                field: rv_guarantee_flag
-              config:
-                severity: warn
-                alias: chk_stg_contracts_rv_guarantee_flag
 
       # borrower
       - name: borrower_type_code
@@ -222,14 +177,6 @@ models:
           CD = Corporate Dealer: in the allowed list, but there are no corporate dealer contracts in this portfolio.
           Derivable from the risk fields: rating delivered and not 0 -> CF; rating 0 with a score -> RP if risk_scorecard = Private, RSB if risk_scorecard = SME or SMALL BUSINESS.
           Rule C07. An unknown code (e.g. CX) is corrected from these fields; if they are missing or contradict each other: ticket.
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('borrower_types')
-                field: borrower_type_code
-              config:
-                severity: warn
-                alias: chk_stg_contracts_borrower_type_code
       - name: borrower_country_code
         description: |
           Country of the borrower, ISO 3166 alpha-2 code (source BorrowerCountry).
@@ -247,41 +194,17 @@ models:
           OO = all other brands.
           Cannot be derived from the VIN.
           Rule C08. Unknown brand codes are a ticket.
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('brands')
-                field: brand_code
-              config:
-                severity: warn
-                alias: chk_stg_contracts_brand_code
       - name: asset_type_segment_code
         description: |
           Segment of the financed asset (source AssetTypeSegment).
           PC = Passenger car, VA = Van, CV = Commercial vehicle (truck), BU = Bus, OO = Other.
           Rule C09. Codes outside this list (e.g. TR) are invalid: ticket to the source system, not mapped to an existing segment.
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('asset_type_segments')
-                field: asset_type_segment_code
-              config:
-                severity: warn
-                alias: chk_stg_contracts_asset_type_segment_code
       - name: new_used_code
         description: |
           Whether the vehicle was new or used when the contract started (source NewUsed): N = new, U = used.
           Demo vehicles count as used.
           Used vehicles have no list price (list_price empty); a list price points to a new vehicle.
           Rule C10. D (demo) is corrected to U. Other unknown values: list price present points to N, empty to U.
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('new_used_types')
-                field: new_used_code
-              config:
-                severity: warn
-                alias: chk_stg_contracts_new_used_code
       - name: asset_model_date
         description: Model date of the asset (source AssetModelDate).
       - name: list_price

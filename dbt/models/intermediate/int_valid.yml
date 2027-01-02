@@ -1,12 +1,46 @@
 version: 2
 
+# Key checks after the quarantine (severity error). Empty or duplicate keys in the
+# delivery are data problems handled by rules C11, C15 and F01/F02 (mandatory
+# dealer and customer numbers: C16, C17); after the
+# quarantine every key must be filled and unique. If not, the pipeline is broken
+# (a rule or a join), and the build stops before anything can be published.
+
 models:
   - name: int_contracts_valid
     description: >
       Contracts that passed all quarantine rules; a contract is also excluded when
       any of its cash flows is quarantined. All downstream models build on this.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "contract_id || '|' || source_system"
+    columns:
+      - name: contract_id
+        data_tests: [not_null]
+      - name: source_system
+        data_tests: [not_null]
+      - name: customer_id
+        description: Mandatory (rule C17); after the quarantine never empty.
+        data_tests: [not_null]
+      - name: dealer_id
+        description: Mandatory (rule C16); after the quarantine never empty.
+        data_tests: [not_null]
 
   - name: int_cashflows_valid
     description: >
       Cash flows that passed all quarantine rules and whose contract is not
       quarantined. All downstream models build on this.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "contract_id || '|' || source_system || '|' || to_varchar(cash_flow_date, 'YYYY-MM-DD') || '|' || cash_flow_seq"
+    columns:
+      - name: contract_id
+        data_tests: [not_null]
+      - name: source_system
+        data_tests: [not_null]
+      - name: cash_flow_date
+        data_tests: [not_null]
+      - name: cash_flow_seq
+        data_tests: [not_null]

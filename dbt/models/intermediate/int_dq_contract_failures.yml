@@ -5,7 +5,8 @@ models:
     description: >
       Data-quality rule violations for contracts, one row per contract x broken rule.
       Implemented: C01–C10 (value not in the reference seed), C11 (key empty),
-      C12 (mandatory date empty or not parseable), C15 (duplicate contract key).
+      C12 (mandatory date empty or not parseable), C15 (duplicate contract key),
+      C16 / C17 (dealer / customer number empty).
       C13 is defined in seeds/dq_rules.csv but not yet implemented.
     columns:
       - name: reporting_date

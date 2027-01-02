@@ -122,7 +122,6 @@ def build_patterns(items: list[dict], rule_catalogue: dict) -> list[dict]:
             "example_contracts": [g["contract_key"] for g in group[:5]],
             "allowed_values": allowed,
             "closest_allowed_values": closest,
-            "correctable": rule_id in guardrails.CORRECTABLE_RULES,
             "keys_complete": all(g["contract_id"] and g["source_system"] for g in group),
             "reporting_date": str(group[0]["reporting_date"]),
             "_items": group,

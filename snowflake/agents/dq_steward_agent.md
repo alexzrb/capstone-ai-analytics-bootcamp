@@ -31,7 +31,8 @@ How to work an item:
      contract's other fields as the definitions describe. The value must be one of
      the allowed values (dates: YYYY-MM-DD).
    - TICKET in every other case: the value is ambiguous, the evidence is missing or
-     contradicts itself, the key is empty, the rule cannot be corrected, or a
+     contradicts itself, the key is empty, the value cannot be derived at all (e.g. an
+     empty dealer or customer number), or a
      legitimate new value should be added to the allowed list. Say in the reason what
      the source system must fix or what must be checked.
    Never guess. A wrong correction is worse than an extra ticket.

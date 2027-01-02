@@ -190,6 +190,7 @@
           <tr><td>C01–C10</td><td>Code not in its allowed list (status, product group, currency, flags, borrower type, brand, segment, new/used)</td></tr>
           <tr><td>C11, C15</td><td>Contract key empty, or delivered more than once</td></tr>
           <tr><td>C12</td><td>Start or end date missing or unreadable</td></tr>
+          <tr><td>C16, C17</td><td>Dealer number or customer number empty</td></tr>
           <tr><td>F01, F02</td><td>Cash flow without a contract; cash-flow date or amount missing or unreadable</td></tr>
         </table>
       </div>
@@ -277,10 +278,10 @@
     <div class="side l"><span class="chip c-macro">register_release</span></div><div class="arrow">&rarr;</div>
     <div class="tbl"><div class="name">RELEASE_DQ_SNAPSHOT</div><div class="what">Findings per rule and source system, frozen at each release: the audit trail of what was known when.</div></div>
     <div class="arrow">&rarr;</div><div class="side r"><span class="chip c-none">audit trail (not read yet)</span></div>
-    <div class="side l"><span class="chip c-agent">propose_decision</span><span class="chip c-agent">create_review_task</span><span class="chip c-app">Python steward (experimental)</span></div><div class="arrow">&rarr;</div>
+    <div class="side l"><span class="chip c-agent">propose_decision</span><span class="chip c-agent">create_review_task</span></div><div class="arrow">&rarr;</div>
     <div class="tbl"><div class="name">AGENT_ACTION_LOG</div><div class="what">Every agent call, accepted or refused by a guardrail: evidence, request, guardrail result, action.</div></div>
     <div class="arrow">&rarr;</div><div class="side r"><span class="chip c-app">App: agent log</span></div>
-    <div class="side l"><span class="chip c-agent">propose_decision</span><span class="chip c-app">Python steward (experimental)</span></div><div class="arrow">&rarr;</div>
+    <div class="side l"><span class="chip c-agent">propose_decision</span></div><div class="arrow">&rarr;</div>
     <div class="tbl"><div class="name">AGENT_PROPOSALS</div><div class="what">One row per agent answer per item and run: the basis of the DQ agent evaluation.</div></div>
     <div class="arrow">&rarr;</div><div class="side r"><span class="chip c-macro">mart_agent_evaluation</span><span class="chip c-none">SQL only</span></div>
     <div class="side l"><span class="chip c-agent">DOC_CHECK_AGENT · create_review_task</span></div><div class="arrow">&rarr;</div>
@@ -288,7 +289,7 @@
     <div class="arrow">&rarr;</div><div class="side r"><span class="chip c-macro">mart_doc_check_evaluation</span><span class="chip c-none">SQL only</span></div>
   </div>
   <p class="note">Colours:
-    <span class="chip c-app">Streamlit app / Python</span>
+    <span class="chip c-app">Streamlit app</span>
     <span class="chip c-agent">Cortex Agent tool (stored procedure)</span>
     <span class="chip c-macro">dbt model or macro</span></p>
 

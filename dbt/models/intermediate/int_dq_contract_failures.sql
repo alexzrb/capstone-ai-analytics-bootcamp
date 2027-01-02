@@ -5,7 +5,8 @@
   Rule definitions: seeds/dq_rules.csv.
 
   Implemented: C01–C10 (allowed values), C11 (key empty), C12 (mandatory date),
-  C15 (duplicate key). C13 (date order) is defined but not yet implemented.
+  C15 (duplicate key), C16 / C17 (dealer / customer number empty).
+  C13 (date order) is defined but not yet implemented.
 -#}
 {{ config(materialized = 'table') }}
 
@@ -20,6 +21,11 @@
     ('C08', 'brand_code',                   'brands'),
     ('C09', 'asset_type_segment_code',      'asset_type_segments'),
     ('C10', 'new_used_code',                'new_used_types'),
+] %}
+
+{%- set mandatory_values = [
+    ('C16', 'dealer_id'),
+    ('C17', 'customer_id'),
 ] %}
 
 {%- set mandatory_dates = [
@@ -91,6 +97,17 @@ mandatory_date as (
 {% endfor %}
 ),
 
+-- C16 / C17: mandatory number empty (dealer, customer); cannot be derived: ticket
+mandatory_value as (
+{% for rule_id, col in mandatory_values %}
+    select reporting_date, 'contract' as record_type, record_id, contract_id, source_system,
+           '{{ rule_id }}' as rule_id, '{{ col }}' as column_name, null::varchar as failed_value
+    from contracts
+    where {{ col }} is null or {{ col }} = ''
+    {% if not loop.last %}union all{% endif %}
+{% endfor %}
+),
+
 -- C15: contract number x source system occurs more than once (keys present only)
 duplicate_key as (
 
@@ -111,5 +128,7 @@ union all
 select * from key_missing
 union all
 select * from mandatory_date
+union all
+select * from mandatory_value
 union all
 select * from duplicate_key

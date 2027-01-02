@@ -3,6 +3,8 @@
 Each part is independent. Build only after features 01–08 work.
 
 ## 9a. Agent skill 2: data-quality steward (minimal)
+
+> Archived 2027-01-02: this Python steward (`agent/`) was replaced by the Cortex Agent (feature 10) and removed from the repo; last state under the git tag `archive/python-dq-steward`.
 Build order (2026-12-28): first manual approve/reject in the app (exceptions, corrections), then the agent proposing into the same list. Outcomes: correction, exception, rule/seed change, ticket.
 
 - [ ] Later (idea, 2026-12-30): decision options by rule type. Allowed-value rules: rule change (seed) or source ticket as real fixes; correction only as an interim fix with a linked ticket; exception only with a validity date. Missing values: ticket, correction where derivable. Structural: ticket.

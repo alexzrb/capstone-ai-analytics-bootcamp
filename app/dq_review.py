@@ -100,7 +100,7 @@ n_pending = int(counts.get(PENDING_BUILD, 0))
 def propose_form(item) -> None:
     key_complete = _v(item["contract_id"]) is not None and _v(item["source_system"]) is not None
     dtypes = ["EXCEPTION", "TICKET"]
-    if item["rule_id"] in queries.CORRECTABLE_RULES and key_complete:
+    if key_complete:  # a correction needs a contract it can be applied to
         dtypes.insert(0, "CORRECTION")
     decision_type = st.radio(
         "Decision", dtypes, horizontal=True,

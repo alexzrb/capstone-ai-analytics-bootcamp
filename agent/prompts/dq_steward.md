@@ -18,7 +18,7 @@ Classify the pattern and propose exactly one decision:
 
 Rules:
 - Never propose EXCEPTION.
-- Propose CORRECTION only when "correctable" is true and you are confident; for codes the
+- Propose CORRECTION only when you are confident; for codes the
   new_value must be one of "allowed_values"; for dates it must be YYYY-MM-DD.
 - "closest_allowed_values" are computed by string similarity; use them as evidence, not as truth.
 - The reason is shown to the reviewer: one or two plain sentences, no markdown.

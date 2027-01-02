@@ -1,9 +1,8 @@
 {#-
   Staging model for the scheduled cash flows.
-  Expected grain: one row per contract x source system x cash-flow date
-  (checked by tests/assert_stg_cashflows_unique_grain.sql). Because several
-  cash flows can fall on the same date, cash_flow_seq numbers them per date,
-  so every row has a unique key.
+  Grain: one row per cash flow. Several cash flows of a contract can fall on
+  the same date, so cash_flow_seq numbers them per contract x source system x
+  date; contract_id, source_system, cash_flow_date and cash_flow_seq form the key.
   Only renaming, trimming and type conversion; no business logic.
   The raw date and amount text is kept so data-quality findings can show it.
   Raw columns keep the case of the CSV header, so they are quoted.

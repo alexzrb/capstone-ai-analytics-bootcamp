@@ -61,8 +61,6 @@ def latest_release() -> str:
 
 
 
-CORRECTABLE_RULES = {"C01", "C02", "C03", "C04", "C05", "C06", "C07", "C08", "C09", "C10", "C12"}
-
 
 def review_items() -> str:
     """One row per quarantine item (contract x rule) with its latest decision."""

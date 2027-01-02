@@ -73,7 +73,7 @@ Set `DBT_REPORTING_DATE` in `dbt/.env` to the new month, load the month's files 
 | 12 | Review data quality | DQ steward in Snowsight: "Work through all open items." Then approve or reject the proposals in the app (exceptions are decided by a person) |
 | 13 | Apply the decisions | `dbt build --select source:ops.dq_decisions+ --exclude tag:published` |
 | 14 | Register again | `dbt run-operation register_release`; repeat 12-14 until **FINAL** |
-| 15 | Publish | `dbt build --select tag:published` - writes the month into `fct_contract` and `dim_customer` and (re)builds the semantic view on them; refused unless the reporting date is FINAL. First publish ever (or after a reset): add `--full-refresh` |
+| 15 | Publish | `dbt build --select tag:published` - writes the month into `fct_contract` and `dim_customer` and (re)builds the semantic view on them; refused unless the reporting date is FINAL. No `--full-refresh`: the first publish creates the tables, later ones replace only this month; a full refresh would delete the earlier published months |
 
 **Selection and the published models:** a plain `dbt build` never builds the published models
 (default selector in `dbt/selectors.yml`). As soon as you add `--select` or `--exclude`, the default
@@ -135,6 +135,5 @@ in the marts). The REOPENED row stays as the audit trail.
 | `generator/` | test delivery and contract PDF generators (read your extracts, never change them) |
 | `dbt/` | staging, intermediate (checks, quarantine, valid), marts (published and work marts), semantic view, seeds, tests, macros (OPS tables, release, publish guard) |
 | `app/` | Streamlit app |
-| `agent/` | experimental Python DQ steward (baseline; production is the Cortex Agent) |
 | `docs/` | project spec, feature specs, decisions, data-flow page |
 | `data/` | local only (gitignored): test delivery, PDFs, ground truth |

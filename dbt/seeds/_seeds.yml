@@ -114,7 +114,11 @@ seeds:
   - name: dq_rules
     description: >
       Catalogue of data-quality rules. One row per rule: what is checked, against
-      which reference seed, and the action (quarantine or warn_only).
+      which reference seed, and the action (always quarantine: a finding holds the
+      record back until a decision; there are no warning-only rules).
+      related_columns: the other fields a value can be derived from, separated by |
+      (empty when nothing can be derived). The DQ steward's tool get_rule_context
+      returns their business definitions with the rule.
     config:
       column_types:
         rule_id: varchar
@@ -124,6 +128,7 @@ seeds:
         reference_seed: varchar
         action: varchar
         description: varchar
+        related_columns: varchar
     columns:
       - name: rule_id
         data_tests:
@@ -133,7 +138,7 @@ seeds:
         data_tests:
           - accepted_values:
               arguments:
-                values: ['quarantine', 'warn_only']
+                values: ['quarantine']
   - name: dq_expected_defects
     description: >
       Ground truth for the test delivery (generator/make_defect_delivery.py):
